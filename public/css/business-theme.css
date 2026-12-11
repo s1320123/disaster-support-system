@@ -91,9 +91,7 @@ body.business-page {
   text-decoration: none;
   font-size: 14px;
   font-weight: 600;
-  transition:
-    background .2s ease,
-    border-color .2s ease;
+  transition: background .2s ease, border-color .2s ease;
 }
 
 .business-page nav a {
@@ -240,9 +238,7 @@ body.business-page {
   border-radius: 10px;
   font-family: inherit;
   font-size: 15px;
-  transition:
-    border-color .2s ease,
-    box-shadow .2s ease;
+  transition: border-color .2s ease, box-shadow .2s ease;
 }
 
 .business-page input::placeholder,
@@ -309,9 +305,7 @@ body.business-page {
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
-  transition:
-    background .2s ease,
-    box-shadow .2s ease;
+  transition: background .2s ease, box-shadow .2s ease;
 }
 
 .business-page button:hover,
@@ -409,9 +403,7 @@ body.business-page {
   padding: 18px;
   margin-bottom: 0;
   border-radius: 14px;
-  transition:
-    border-color .2s ease,
-    box-shadow .2s ease;
+  transition: border-color .2s ease, box-shadow .2s ease;
 }
 
 .business-page .item-grid > .card:hover {
@@ -686,4 +678,884 @@ body.business-page {
   .business-page * {
     transition: none;
   }
+}
+
+/* =========================================
+   発注・受注ステータスバッジ
+========================================= */
+
+.business-page .order-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.business-page .order-status-badge svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* 対応待ち */
+
+.business-page .badge-open {
+  background: #FFF0DC;
+  color: #966000;
+  border-color: #EBCBA8;
+}
+
+/* 充足済み */
+
+.business-page .badge-fulfilled {
+  background: #E6F4EA;
+  color: #218653;
+  border-color: #C8E5D2;
+}
+
+/* その他の状態 */
+
+.business-page .badge-other {
+  background: #F1EDE8;
+  color: #6D6258;
+  border-color: #DED7CE;
+}
+
+@media (max-width: 800px) {
+
+  .business-page .order-status-badge {
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+
+  .business-page .order-status-badge svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* =========================================
+   物資充足状況 - プログレスバー
+========================================= */
+
+.business-page .fulfillment-status {
+  min-width: 150px;
+  max-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.business-page .fulfillment-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.business-page .fulfillment-count {
+  color: #44352B;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.business-page .fulfillment-percent {
+  color: #A85318;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* プログレスバーの背景 */
+
+.business-page .fulfillment-track {
+  width: 100%;
+  height: 9px;
+  background: #F1E9DF;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* プログレスバー */
+
+.business-page .fulfillment-fill {
+  height: 100%;
+  background: #F59A42;
+  border-radius: 20px;
+  transition: width .3s ease;
+}
+
+/* 100%充足した場合 */
+
+.business-page .fulfillment-fill.is-complete {
+  background: #45A16D;
+}
+
+.business-page .fulfillment-percent.is-complete {
+  color: #218653;
+}
+
+/* 残数 */
+
+.business-page .fulfillment-bottom {
+  color: #806E60;
+  font-size: 11px;
+}
+
+.business-page td[data-label="充足状況"] {
+  vertical-align: middle;
+}
+
+@media (max-width: 800px) {
+
+  .business-page .fulfillment-status {
+    min-width: 125px;
+    gap: 4px;
+  }
+
+  .business-page .fulfillment-track {
+    height: 7px;
+  }
+
+  .business-page .fulfillment-count,
+  .business-page .fulfillment-percent {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .business-page .fulfillment-fill {
+    transition: none;
+  }
+}
+
+/* 充足状況のプログレスバー */
+
+.business-page .fulfillment-progress {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 9px;
+  border: none;
+  border-radius: 20px;
+  background: #F1E9DF;
+  overflow: hidden;
+}
+
+.business-page .fulfillment-progress::-webkit-progress-bar {
+  background: #F1E9DF;
+  border-radius: 20px;
+}
+
+.business-page .fulfillment-progress::-webkit-progress-value {
+  background: #F59A42;
+  border-radius: 20px;
+}
+
+.business-page .fulfillment-progress::-moz-progress-bar {
+  background: #F59A42;
+  border-radius: 20px;
+}
+
+.business-page .fulfillment-progress.is-complete::-webkit-progress-value {
+  background: #45A16D;
+}
+
+.business-page .fulfillment-progress.is-complete::-moz-progress-bar {
+  background: #45A16D;
+}
+
+.business-page .fulfillment-count::before {
+  content: "受入 / 必要";
+  display: block;
+  color: #806E60;
+  font-size: 10px;
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.business-page .fulfillment-status {
+  min-width: 170px;
+  max-width: 240px;
+}
+
+/* =========================================
+   日時表示 - 日本時間（JST）
+========================================= */
+
+.business-page .datetime-display {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.business-page .datetime-date {
+  color: #44352B;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.business-page .datetime-time {
+  color: #806E60;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.business-page td[data-label="作成日時（JST）"] {
+  vertical-align: middle;
+}
+
+/* =========================================
+   物資選択 - イラスト付きカード
+========================================= */
+
+.business-page .supply-item-grid {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.business-page .supply-item-grid > .supply-item-card {
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  padding: 14px;
+  border-radius: 14px;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+/* イラストの背景 */
+
+.business-page .supply-item-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 85px;
+  border-radius: 12px;
+}
+
+/* 絵文字 */
+
+.business-page .supply-item-emoji {
+  display: block;
+  font-size: 46px;
+  line-height: 1;
+  font-family: "Segoe UI Emoji",
+               "Apple Color Emoji",
+               "Noto Color Emoji",
+               sans-serif;
+}
+
+/* 物資ごとのパステルカラー */
+
+.business-page .supply-color-blue {
+  background: #EAF4FC;
+}
+
+.business-page .supply-color-orange {
+  background: #FFF2DD;
+}
+
+.business-page .supply-color-purple {
+  background: #F2EAF8;
+}
+
+.business-page .supply-color-green {
+  background: #EDF5E8;
+}
+
+.business-page .supply-color-pink {
+  background: #FCECEA;
+}
+
+.business-page .supply-color-yellow {
+  background: #FFF5D5;
+}
+
+/* 物資名 */
+
+.business-page .supply-item-card .item-title {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* カテゴリと単位 */
+
+.business-page .supply-item-meta {
+  text-align: center;
+  margin: 0 0 5px;
+  font-size: 11px;
+  color: #806E60;
+}
+
+/* 数量入力 */
+
+.business-page .supply-item-card label {
+  margin-top: auto;
+  font-size: 12px;
+}
+
+.business-page .supply-item-card input[type="number"] {
+  box-sizing: border-box;
+  width: 100%;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.business-page .supply-item-card:focus-within {
+  border-color: #F59A42;
+  box-shadow: 0 0 0 2px rgba(245, 154, 66, .15);
+}
+
+@media (max-width: 800px) {
+
+  .business-page .supply-item-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .business-page .supply-item-grid > .supply-item-card {
+    padding: 10px;
+    gap: 6px;
+  }
+
+  .business-page .supply-item-visual {
+    height: 65px;
+  }
+
+  .business-page .supply-item-emoji {
+    font-size: 36px;
+  }
+
+  .business-page .supply-item-card .item-title {
+    font-size: 14px;
+  }
+}
+
+/* =========================================
+   物資選択 - 数量入力コントロール
+========================================= */
+
+.business-page .supply-quantity {
+  margin-top: auto;
+}
+
+.business-page .supply-quantity label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: #806E60;
+}
+
+.business-page .quantity-control {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 共通ボタン */
+
+.business-page .quantity-control .quantity-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 44px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background .15s, transform .1s;
+}
+
+/* マイナスボタン */
+
+.business-page .quantity-control .quantity-minus {
+  background: #FFF0DC;
+  color: #A85318;
+}
+
+.business-page .quantity-control .quantity-minus:hover {
+  background: #FFE1BC;
+}
+
+/* プラスボタン */
+
+.business-page .quantity-control .quantity-plus {
+  background: #F59A42;
+  color: #44352B;
+}
+
+.business-page .quantity-control .quantity-plus:hover {
+  background: #EF8730;
+}
+
+/* 押したとき */
+
+.business-page .quantity-control .quantity-button:active {
+  transform: scale(.94);
+}
+
+.business-page .quantity-control .quantity-button:focus-visible {
+  outline: 2px solid #A85318;
+  outline-offset: 2px;
+}
+
+/* 数量表示 */
+
+.business-page .quantity-control input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  padding: 4px;
+  box-sizing: border-box;
+  border: 1px solid #EEDFCC;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #44352B;
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+/* 標準の小さな上下ボタンを非表示 */
+
+.business-page .quantity-control
+input::-webkit-inner-spin-button,
+.business-page .quantity-control
+input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* 数量が1以上のカード */
+
+.business-page .supply-item-grid > .supply-item-card.has-quantity {
+  border-color: #F59A42;
+  box-shadow: inset 0 0 0 1px #F59A42;
+  background: #FFFAF3;
+}
+
+@media (max-width: 800px) {
+
+  .business-page .quantity-control {
+    grid-template-columns: 38px minmax(0, 1fr) 38px;
+    gap: 4px;
+  }
+
+  .business-page .quantity-control .quantity-button {
+    height: 44px;
+    font-size: 24px;
+  }
+
+  .business-page .quantity-control input[type="number"] {
+    height: 44px;
+    font-size: 18px;
+  }
+}
+
+/* =========================================
+   発注・返信内容の確認
+========================================= */
+
+.business-page .supply-summary {
+  margin: 24px 0 16px;
+  padding: 20px;
+  background: #FFFFFF;
+  border: 1px solid #EEDFCC;
+  border-radius: 16px;
+}
+
+/* ヘッダー */
+
+.business-page .supply-summary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #EEDFCC;
+}
+
+.business-page .supply-summary-header h2 {
+  margin: 0;
+  font-size: 18px;
+  color: #44352B;
+}
+
+/* 選択品目数 */
+
+.business-page .supply-summary-count {
+  padding: 6px 14px;
+  border-radius: 30px;
+  background: #FFF0DC;
+  color: #A85318;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 未選択時 */
+
+.business-page .supply-summary-empty {
+  padding: 24px 12px;
+  text-align: center;
+  color: #806E60;
+}
+
+.business-page .supply-summary-empty-icon {
+  font-size: 36px;
+}
+
+.business-page .supply-summary-empty p {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+/* 選択物資の一覧 */
+
+.business-page .supply-summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 14px;
+}
+
+.business-page .supply-summary-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #FFFAF3;
+  border: 1px solid #F0E8DE;
+  border-radius: 12px;
+}
+
+/* 絵文字 - 中央揃え修正版 */
+
+.business-page .supply-summary-emoji {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 76px;
+  height: 42px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  padding: 0;
+
+  background: #FFF0DC;
+  border-radius: 10px;
+
+  font-size: 24px;
+  line-height: normal;
+  white-space: nowrap;
+  text-align: center;
+
+  font-family: "Segoe UI Emoji",
+               "Apple Color Emoji",
+               "Noto Color Emoji",
+               sans-serif;
+}
+.business-page .supply-summary-emoji-inner {
+  display: inline-block;
+  line-height: 1;
+  transform: translateY(3px);
+}
+
+/* 物資名 */
+
+.business-page .supply-summary-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  font-weight: 600;
+  color: #44352B;
+}
+
+/* 数量 */
+
+.business-page .supply-summary-amount {
+  font-size: 22px;
+  font-weight: 700;
+  color: #44352B;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* 単位 */
+
+.business-page .supply-summary-unit {
+  font-size: 13px;
+  color: #806E60;
+}
+
+/* 入力エラー */
+
+.business-page .supply-summary-warning {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: #B45309;
+}
+
+/* 非表示の制御 */
+
+.business-page .supply-summary [hidden] {
+  display: none !important;
+}
+
+/* スマートフォン対応 */
+
+@media (max-width: 800px) {
+
+  .business-page .supply-summary {
+    padding: 12px;
+  }
+
+  .business-page .supply-summary-header h2 {
+    font-size: 15px;
+  }
+
+  .business-page .supply-summary-row {
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .business-page .supply-summary-emoji {
+    width: 64px;
+    height: 38px;
+    font-size: 20px;
+  }
+
+  .business-page .supply-summary-name {
+    font-size: 13px;
+  }
+
+  .business-page .supply-summary-amount {
+    font-size: 18px;
+  }
+  .business-page .supply-summary-emoji-inner {
+    transform: translateY(2px);
+  }
+}
+
+/* =========================================
+   受注返信 - 物資カード
+========================================= */
+
+.business-page .reply-item-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.business-page .reply-item-grid > .reply-item-card {
+  padding: 16px;
+  gap: 14px;
+}
+
+/* 物資アイコンと名前 */
+
+.business-page .reply-item-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.business-page .reply-item-card .supply-item-visual {
+  width: 100px;
+  height: 80px;
+  flex-shrink: 0;
+}
+
+.business-page .reply-item-card .supply-item-emoji {
+  font-size: 34px;
+  white-space: nowrap;
+}
+
+.business-page .reply-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.business-page .reply-item-info .item-title {
+  margin: 0 0 5px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.business-page .reply-item-info .supply-item-meta {
+  text-align: left;
+  margin: 0;
+}
+
+/* 充足状況 */
+
+.business-page .reply-fulfillment {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #EEDFCC;
+  border-radius: 10px;
+  background: #FFFAF3;
+}
+
+.business-page .reply-fulfillment-top,
+.business-page .reply-fulfillment-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  color: #806E60;
+}
+
+.business-page .reply-fulfillment-top strong {
+  color: #44352B;
+}
+
+.business-page .reply-fulfillment .fulfillment-progress {
+  width: 100%;
+  height: 8px;
+  margin: 0;
+}
+
+.business-page .reply-remaining {
+  color: #A85318;
+}
+
+.business-page .reply-remaining strong {
+  font-size: 17px;
+}
+
+/* 数量入力 */
+
+.business-page .reply-quantity {
+  padding-top: 12px;
+  border-top: 1px solid #EEDFCC;
+}
+
+.business-page .reply-quantity .quantity-control {
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+}
+
+.business-page .reply-max {
+  margin: 6px 0 0;
+  text-align: right;
+  color: #806E60;
+  font-size: 12px;
+}
+
+/* 上限・下限に達したボタン */
+
+.business-page .reply-item-card
+.quantity-button:disabled {
+  background: #EEEAE5;
+  color: #B5ACA3;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* スマートフォン対応 */
+
+@media (max-width: 800px) {
+
+  .business-page .reply-item-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .business-page .reply-item-grid > .reply-item-card {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .business-page .reply-item-card .supply-item-visual {
+    width: 80px;
+    height: 65px;
+  }
+
+  .business-page .reply-item-card .supply-item-emoji {
+    font-size: 28px;
+  }
+
+  .business-page .reply-fulfillment {
+    padding: 10px;
+  }
+}
+
+/* =========================================
+   充足バー
+   オレンジ：受け済み
+   緑：今回の提供予定
+========================================= */
+
+.business-page .fulfillment-track {
+  position: relative;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: #e9e4dc;
+  overflow: hidden;
+}
+
+.business-page .fulfillment-fill {
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+
+.business-page .fulfillment-accepted {
+  left: 0;
+  background: #f29a38;
+}
+
+.business-page .fulfillment-offer {
+  background: #9bc9a7;
+}
+
+/* =========================================
+   返信後の充足率・残数の見込み
+========================================= */
+
+.business-page .reply-preview-percent {
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #44352B;
+}
+
+.business-page .reply-item-card.is-preview-complete
+.reply-preview-percent,
+
+.business-page .reply-item-card.is-preview-complete
+.reply-remaining {
+  color: #397653;
 }

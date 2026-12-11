@@ -569,3 +569,641 @@
     width: 22px !important;
   }
 }
+/* ========================================
+   絵文字マーカー
+======================================== */
+
+.node-emoji-marker {
+  background: transparent !important;
+  border: none !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.node-emoji {
+  display: block;
+  font-size: 30px;
+  line-height: 1;
+  font-family: "Segoe UI Emoji",
+               "Apple Color Emoji",
+               "Noto Color Emoji",
+               sans-serif;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.22));
+  user-select: none;
+}
+
+/* 地図の凡例 */
+
+.map-legend-emoji {
+  display: inline-block;
+  font-size: 30px;
+  font-style: normal;
+  line-height: 1;
+  font-family: "Segoe UI Emoji",
+               "Apple Color Emoji",
+               "Noto Color Emoji",
+               sans-serif;
+}
+/* =========================================
+   Mobile Dashboard - Orange Theme
+   スマートフォン専用レイアウト
+========================================= */
+
+@media (max-width: 800px) {
+
+  /* 全体レイアウト */
+
+  .dashboard-page {
+    background: #FFFAF3;
+    margin: 0;
+  }
+
+  .dashboard-page .dashboard-layout {
+    display: block;
+    min-height: 100vh;
+    width: 100%;
+  }
+
+  .dashboard-page .dashboard-content {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* =====================================
+     上部ヘッダー
+  ===================================== */
+
+  .dashboard-page .dashboard-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 64px;
+    padding: 14px 16px;
+    gap: 8px;
+    background: #F59A42;
+    border-bottom: 1px solid #E58A33;
+    box-sizing: border-box;
+  }
+
+  .dashboard-page .dashboard-topbar h1 {
+    margin: 0;
+    color: #44352B;
+    font-size: clamp(16px, 4.5vw, 20px);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .dashboard-page .topbar-label {
+    display: none;
+  }
+
+  .dashboard-page .topbar-right {
+    flex-shrink: 0;
+  }
+
+  .dashboard-page .system-label {
+    padding: 5px 8px;
+    border: 1px solid #E58A33;
+    border-radius: 8px;
+    background: #FFF0DC;
+    color: #44352B;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  /* =====================================
+     下部固定ナビゲーション
+  ===================================== */
+
+  .dashboard-page .dashboard-sidebar {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+
+    padding: 8px 6px
+      calc(8px + env(safe-area-inset-bottom, 0px));
+
+    background: #FFF0DC;
+    border: none;
+    border-top: 1px solid #EEDFCC;
+
+    box-shadow: 0 -4px 20px rgba(68, 53, 43, .08);
+    box-sizing: border-box;
+    z-index: 1100;
+  }
+
+  /* PC版のサイドバー情報を非表示 */
+
+  .dashboard-page .sidebar-brand,
+  .dashboard-page .sidebar-section-title,
+  .dashboard-page .sidebar-footer {
+    display: none;
+  }
+
+  .dashboard-page .dashboard-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .dashboard-page .dashboard-nav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 58px;
+
+    padding: 7px 2px;
+    margin: 0;
+    gap: 5px;
+
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: #6D5949;
+
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    box-sizing: border-box;
+  }
+
+  .dashboard-page .dashboard-nav a svg {
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+  }
+
+  .dashboard-page .dashboard-nav a.active {
+    background: #F59A42;
+    color: #382617;
+    box-shadow: none;
+  }
+
+  .dashboard-page .dashboard-nav a:hover {
+    background: #FFE0BD;
+    color: #44352B;
+  }
+
+  .dashboard-page .dashboard-nav a.active:hover {
+    background: #F59A42;
+  }
+
+  /* =====================================
+     メインコンテンツ
+  ===================================== */
+
+  .dashboard-page .dashboard-main {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+
+    margin: 0;
+    padding: 10px 10px
+      calc(100px + env(safe-area-inset-bottom, 0px));
+
+    gap: 14px;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  /* =====================================
+     地図
+  ===================================== */
+
+  .dashboard-page #map-panel:not(:fullscreen) {
+    position: relative;
+    padding: 6px;
+    margin: 0;
+    background: #FFFFFF;
+    border: 1px solid #EEDFCC;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .dashboard-page #map-panel:not(:fullscreen) #map {
+    width: 100%;
+
+    height: 60vh !important;
+    height: 60svh !important;
+
+    min-height: 320px;
+    max-height: 650px;
+
+    border: none;
+    border-radius: 12px;
+  }
+
+  /* 地図上部のツールバー */
+
+  .dashboard-page .map-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 5px;
+    margin-bottom: 5px;
+    color: #44352B;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .dashboard-page #map-fullscreen-btn {
+    min-height: 36px;
+    padding: 5px 10px;
+    margin: 0;
+    background: #FFF0DC;
+    color: #44352B;
+    border: 1px solid #EBCBA8;
+    border-radius: 8px;
+    font-size: 11px;
+  }
+
+  /* =====================================
+     地図内の凡例
+  ===================================== */
+
+  .dashboard-page #map-panel:not(:fullscreen) .map-legend {
+    position: absolute;
+    right: 14px;
+    bottom: 28px;
+    z-index: 500;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+
+    min-width: 0;
+    width: auto;
+    padding: 9px 11px;
+
+    background: rgba(255, 250, 243, .96);
+    border: 1px solid #EEDFCC;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(68, 53, 43, .12);
+
+    color: #44352B;
+    font-size: 10px;
+  }
+
+  .dashboard-page .map-legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 17px;
+    white-space: nowrap;
+  }
+
+  .dashboard-page .map-legend-dot {
+    width: 11px;
+    height: 11px;
+    flex-shrink: 0;
+  }
+
+  .dashboard-page .map-legend img {
+    width: 20px !important;
+    height: auto;
+  }
+
+  /* =====================================
+     現在の通信状況
+  ===================================== */
+
+  .dashboard-page .status-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 10px;
+    margin: 0;
+    padding: 12px;
+
+    background: #FFFFFF;
+    border: 1px solid #EEDFCC;
+    border-radius: 16px;
+    box-sizing: border-box;
+  }
+
+  .dashboard-page .status-cards::before {
+    content: "現在の状況";
+    grid-column: 1 / -1;
+    color: #44352B;
+    font-size: 17px;
+    font-weight: 700;
+    padding: 2px 0 4px;
+  }
+
+  .dashboard-page .status-card {
+    min-width: 0;
+    min-height: 82px;
+    padding: 12px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    box-shadow: none;
+    box-sizing: border-box;
+  }
+
+  /* GPS測位状態 */
+
+  .dashboard-page .status-card:nth-child(1) {
+    background: #EDF5E8;
+    border-color: #DFEBD7;
+  }
+
+  .dashboard-page .status-card:nth-child(1)
+  .status-card-value {
+    color: #397653;
+  }
+
+  /* 接続ノード数 */
+
+  .dashboard-page .status-card:nth-child(2) {
+    background: #EAF1FA;
+    border-color: #DCE7F4;
+  }
+
+  .dashboard-page .status-card:nth-child(2)
+  .status-card-value {
+    color: #326FA8;
+  }
+
+  /* 送信キュー */
+
+  .dashboard-page .status-card:nth-child(3) {
+    background: #FFF0DC;
+    border-color: #F4DFC2;
+  }
+
+  .dashboard-page .status-card:nth-child(3)
+  .status-card-value {
+    color: #A85318;
+  }
+
+  /* 受信キュー */
+
+  .dashboard-page .status-card:nth-child(4) {
+    background: #F2ECF8;
+    border-color: #E9DDF4;
+  }
+
+  .dashboard-page .status-card:nth-child(4)
+  .status-card-value {
+    color: #8256AB;
+  }
+
+  .dashboard-page .status-card-label {
+    color: #44352B;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .dashboard-page .status-card-value {
+    margin: 4px 0;
+    font-size: 23px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-page .status-card-footer {
+    color: #806E60;
+    font-size: 9px;
+  }
+
+  /* =====================================
+     詳細情報カード
+  ===================================== */
+
+  .dashboard-page .dashboard-main > .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    width: 100%;
+  }
+
+  .dashboard-page .dashboard-main > .grid > .card {
+    min-width: 0;
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .dashboard-page .card table {
+    width: 100%;
+    font-size: 12px;
+  }
+
+  .dashboard-page .card td,
+  .dashboard-page .card th {
+    padding: 9px 6px;
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-page pre {
+    max-width: 100%;
+    overflow-x: auto;
+    font-size: 11px;
+  }
+}
+
+/* =========================================
+   小さいスマートフォンへの対応
+========================================= */
+
+@media (max-width: 380px) {
+
+  .dashboard-page .topbar-right {
+    display: none;
+  }
+
+  .dashboard-page .dashboard-topbar h1 {
+    font-size: 17px;
+  }
+
+  .dashboard-page .dashboard-nav a {
+    font-size: 9px;
+  }
+
+  .dashboard-page .status-card {
+    padding: 9px;
+  }
+
+  .dashboard-page .status-card-value {
+    font-size: 20px;
+  }
+}
+
+/* ========================================
+   地図ポップアップ
+======================================== */
+
+/* ポップアップ全体 */
+
+.dashboard-page .node-info-popup
+.leaflet-popup-content-wrapper {
+  background: #FFFFFF;
+  color: #44352B;
+  border: 1px solid #EEDFCC;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px rgba(68, 53, 43, .18);
+  padding: 0;
+}
+
+.dashboard-page .node-info-popup
+.leaflet-popup-content {
+  margin: 10px;
+}
+
+.dashboard-page .node-info-popup
+.leaflet-popup-tip {
+  background: #FFFFFF;
+}
+
+/* ポップアップの中身 */
+
+.node-popup {
+  width: min(230px, 65vw);
+  font-family: "Segoe UI", "Noto Sans JP", sans-serif;
+  color: #44352B;
+}
+
+/* ヘッダー */
+
+.node-popup-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 30px 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: #FFF0DC;
+}
+
+.node-popup-emoji {
+  font-size: 32px;
+  line-height: 1;
+  flex-shrink: 0;
+  font-family: "Segoe UI Emoji",
+               "Apple Color Emoji",
+               "Noto Color Emoji",
+               sans-serif;
+}
+
+.node-popup-title {
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* ノードごとの背景色 */
+
+.popup-base .node-popup-header {
+  background: #FFF0DC;
+}
+
+.popup-mobile .node-popup-header {
+  background: #FFF5D5;
+}
+
+.popup-relay .node-popup-header {
+  background: #E6F4EA;
+}
+
+.popup-detection .node-popup-header {
+  background: #E8F0FC;
+}
+
+.popup-unknown .node-popup-header {
+  background: #F0EEEB;
+}
+
+/* 詳細情報 */
+
+.node-popup-body {
+  padding: 0 5px 4px;
+}
+
+.node-popup-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 3px;
+  border-bottom: 1px solid #F0E8DE;
+}
+
+.node-popup-row:last-child {
+  border-bottom: none;
+}
+
+.node-popup-label {
+  color: #806E60;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.node-popup-value {
+  min-width: 0;
+  color: #44352B;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 閉じるボタン */
+
+.dashboard-page .node-info-popup
+.leaflet-popup-close-button {
+  top: 14px;
+  right: 14px;
+  width: 26px;
+  height: 26px;
+  line-height: 26px;
+  border-radius: 50%;
+  color: #806E60;
+  background: rgba(255, 255, 255, .7);
+}
+
+.dashboard-page .node-info-popup
+.leaflet-popup-close-button:hover {
+  color: #44352B;
+  background: #FFFFFF;
+}
+
+/* スマートフォン */
+
+@media (max-width: 800px) {
+  .node-popup-header {
+    padding: 8px 30px 8px 10px;
+  }
+
+  .node-popup-emoji {
+    font-size: 28px;
+  }
+
+  .node-popup-title {
+    font-size: 14px;
+  }
+
+  .node-popup-row {
+    padding: 7px 3px;
+  }
+}

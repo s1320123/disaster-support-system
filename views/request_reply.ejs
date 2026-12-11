@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -6,24 +7,30 @@
   <title>受注Reply</title>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/business-theme.css">
+  <link rel="stylesheet" href="/css/common-layout.css">
 </head>
 
-<body class="business-page">
+<body class="business-page shared-business-layout">
+
+  <%- include('partials/sidebar', { activePage: 'requests' }) %>
+
   <header>
     <h1>受注Reply</h1>
   </header>
 
   <main>
-    <nav>
-      <a href="/mobile">Mobile Home</a>
-      <a href="/">GPS Dashboard</a>
-      <a href="/requests">受注画面</a>
-      <a href="/orders/<%= order.order_id %>">発注詳細</a>
-    </nav>
+
+    <div class="page-actions">
+      <a class="button-link" href="/orders/<%= order.order_id %>">
+        発注詳細に戻る
+      </a>
+    </div>
 
     <form method="post" action="/requests/<%= order.order_id %>/reply">
+
       <div class="card">
         <h2>対象発注</h2>
+
         <p>
           Order ID: <strong><%= order.order_id %></strong><br>
           発注ノード: <%= order.requester_node %><br>
@@ -45,32 +52,517 @@
 
       <h2>提供可能数</h2>
 
-      <div class="item-grid">
-        <% items.forEach(item => { %>
-          <div class="card">
-            <div class="item-title"><%= item.item_name %></div>
-            <p class="small">
-              <%= item.category %><br>
-              必要数: <%= item.requested_qty %> /
-              受け済み: <%= item.accepted_qty %> /
-              残数: <strong><%= item.remaining_qty %></strong> <%= item.unit %>
-            </p>
+      <%
+        function getSupplyDesign(item) {
 
-            <label>
-              提供可能数
-              <input
-                type="number"
-                min="0"
-                max="<%= item.remaining_qty %>"
-                value="0"
-                name="offer_<%= item.item_code %>">
-            </label>
+          const name = String(item.item_name || "").trim();
+
+          const designs = {
+
+            // 食料・飲料
+            "水":           { emoji: "💧", color: "blue" },
+            "乾パン類":     { emoji: "🍞", color: "orange" },
+            "米飯類":       { emoji: "🍙", color: "orange" },
+            "その他食料":   { emoji: "🍱", color: "orange" },
+
+            // 医薬・衛生
+            "サプリメント": { emoji: "💊✨", color: "pink" },
+            "風邪薬":       { emoji: "🤧", color: "pink" },
+            "鎮痛薬":       { emoji: "💊", color: "pink" },
+            "胃薬":         { emoji: "🍽️💊", color: "pink" },
+            "目薬":         { emoji: "👁️", color: "pink" },
+            "包帯":         { emoji: "🩹", color: "pink" },
+            "湿布":         { emoji: "🩹❄️", color: "pink" },
+
+            // 生活用品
+            "毛布":         { emoji: "🛏️", color: "purple" },
+            "マット":       { emoji: "🟫", color: "purple" },
+            "クッション":   { emoji: "🛋️", color: "purple" },
+            "携帯用トイレ": { emoji: "🚽", color: "purple" },
+
+            // 電源・照明
+            "電池":         { emoji: "🔋", color: "yellow" },
+            "電灯":         { emoji: "🔦", color: "yellow" }
+
+          };
+
+          return designs[name] || {
+            emoji: "📦",
+            color: "orange"
+          };
+        }
+      %>
+
+      <div class="item-grid supply-item-grid reply-item-grid">
+
+        <% items.forEach(item => { %>
+
+          <%
+            const design = getSupplyDesign(item);
+
+            const requested = Number(item.requested_qty || 0);
+            const accepted = Number(item.accepted_qty || 0);
+
+            const percentage = requested > 0
+              ? Math.min(100, Math.max(0, accepted / requested * 100))
+              : 0;
+          %>
+
+          <div class="card supply-item-card reply-item-card"
+               data-item-name="<%= item.item_name %>"
+               data-item-unit="<%= item.unit %>"
+               data-item-emoji="<%= design.emoji %>"
+               data-requested="<%= requested %>"
+               data-accepted="<%= accepted %>">
+
+            <!-- 物資情報 -->
+
+            <div class="reply-item-top">
+
+              <div class="supply-item-visual supply-color-<%= design.color %>">
+
+                <span class="supply-item-emoji" aria-hidden="true">
+                  <%= design.emoji %>
+                </span>
+
+              </div>
+
+              <div class="reply-item-info">
+
+                <div class="item-title">
+                  <%= item.item_name %>
+                </div>
+
+                <p class="small supply-item-meta">
+                  <%= item.category %> / 単位: <%= item.unit %>
+                </p>
+
+              </div>
+
+            </div>
+
+            <!-- 充足状況 -->
+
+            <div class="reply-fulfillment">
+
+              <div class="reply-fulfillment-top">
+
+                <span>受け済み / 必要数</span>
+
+                <strong>
+                  <%= item.accepted_qty %> /
+                  <%= item.requested_qty %>
+                  <%= item.unit %>
+                </strong>
+
+              </div>
+
+              <!-- オレンジ：受け済み -->
+              <!-- 緑：今回の提供予定 -->
+
+              <div class="fulfillment-track"
+                   role="progressbar"
+                   aria-label="<%= item.item_name %>の充足状況"
+                   aria-valuemin="0"
+                   aria-valuemax="100"
+                   aria-valuenow="<%= Math.floor(percentage) %>">
+
+                <div class="fulfillment-fill fulfillment-accepted"
+                     data-accepted-fill></div>
+
+                <div class="fulfillment-fill fulfillment-offer"
+                     data-preview-fill></div>
+
+              </div>
+
+
+              <div class="reply-fulfillment-bottom">
+
+                <span class="reply-remaining">
+                  残り（見込み）
+                  <strong data-preview-remaining>
+                    <%= item.remaining_qty %>
+                  </strong>
+                  <%= item.unit %>
+                </span>
+
+                <span data-preview-percent
+                      class="reply-preview-percent">
+                  <%= requested > 0
+                    ? Math.floor(percentage) + "%"
+                    : "-" %>
+                </span>
+
+              </div>
+
+            </div>
+
+            <!-- 数量入力 -->
+
+            <div class="supply-quantity reply-quantity">
+
+              <label for="reply-qty-<%= item.item_code %>">
+                提供可能数
+              </label>
+
+              <div class="quantity-control">
+
+                <button
+                  type="button"
+                  class="quantity-button quantity-minus"
+                  aria-label="<%= item.item_name %>の数量を減らす">
+                  −
+                </button>
+
+                <input
+                  id="reply-qty-<%= item.item_code %>"
+                  type="number"
+                  min="0"
+                  max="<%= item.remaining_qty %>"
+                  value="0"
+                  name="offer_<%= item.item_code %>">
+
+                <button
+                  type="button"
+                  class="quantity-button quantity-plus"
+                  aria-label="<%= item.item_name %>の数量を増やす">
+                  ＋
+                </button>
+
+              </div>
+
+              <p class="reply-max">
+                最大 <%= item.remaining_qty %> <%= item.unit %>
+              </p>
+
+            </div>
+
           </div>
+
         <% }) %>
+
       </div>
 
+      <!-- 返信内容の確認 -->
+
+      <section class="card supply-summary">
+
+        <div class="supply-summary-header">
+
+          <h2>📦 返信内容の確認</h2>
+
+          <span
+            id="supply-summary-count"
+            class="supply-summary-count"
+            aria-live="polite">
+            0 品目
+          </span>
+
+        </div>
+
+        <div id="supply-summary-empty"
+             class="supply-summary-empty">
+
+          <span class="supply-summary-empty-icon">
+            🛒
+          </span>
+
+          <p>まだ物資が選択されていません</p>
+
+        </div>
+
+        <div id="supply-summary-list"
+             class="supply-summary-list">
+        </div>
+
+        <p id="supply-summary-warning"
+           class="supply-summary-warning"
+           hidden>
+          数量が正しく入力されていない物資があります。
+        </p>
+
+      </section>
+
       <button type="submit">提供可能数をReplyする</button>
+
     </form>
+
   </main>
+
+  <script>
+
+    // ========================================
+    // 返信内容のリアルタイム確認
+    // ========================================
+
+    function updateSupplySummary() {
+
+      const cards = document.querySelectorAll(".supply-item-card");
+
+      const list = document.getElementById("supply-summary-list");
+      const count = document.getElementById("supply-summary-count");
+      const empty = document.getElementById("supply-summary-empty");
+      const warning = document.getElementById("supply-summary-warning");
+
+      list.replaceChildren();
+
+      let selectedCount = 0;
+      let hasInvalidQuantity = false;
+
+      cards.forEach(card => {
+
+        const input = card.querySelector('input[type="number"]');
+        const quantity = Number(input.value);
+
+        if (!input.validity.valid) {
+          hasInvalidQuantity = true;
+          return;
+        }
+
+        if (!Number.isFinite(quantity) || quantity <= 0) {
+          return;
+        }
+
+        selectedCount++;
+
+        const row = document.createElement("div");
+        row.className = "supply-summary-row";
+
+        const emoji = document.createElement("span");
+        emoji.className = "supply-summary-emoji";
+
+        const emojiInner = document.createElement("span");
+        emojiInner.className = "supply-summary-emoji-inner";
+        emojiInner.textContent = card.dataset.itemEmoji;
+        emojiInner.setAttribute("aria-hidden", "true");
+
+        emoji.appendChild(emojiInner);
+
+        const name = document.createElement("span");
+        name.className = "supply-summary-name";
+        name.textContent = card.dataset.itemName;
+
+        const amount = document.createElement("span");
+        amount.className = "supply-summary-amount";
+        amount.textContent = quantity.toLocaleString("ja-JP");
+
+        const unit = document.createElement("span");
+        unit.className = "supply-summary-unit";
+        unit.textContent = card.dataset.itemUnit;
+
+        row.append(emoji, name, amount, unit);
+
+        list.appendChild(row);
+
+      });
+
+      count.textContent = `${selectedCount} 品目`;
+
+      empty.hidden = selectedCount > 0;
+      list.hidden = selectedCount === 0;
+      warning.hidden = !hasInvalidQuantity;
+
+    }
+
+    // ========================================
+    // 提供可能数の入力
+    // ========================================
+
+    document.querySelectorAll(".quantity-control")
+      .forEach(control => {
+
+        const input = control.querySelector('input[type="number"]');
+        const minus = control.querySelector(".quantity-minus");
+        const plus = control.querySelector(".quantity-plus");
+        const card = control.closest(".supply-item-card");
+
+        // カードと充足バーの更新
+
+        function updateQuantityStyle() {
+
+          const quantity = Number(input.value);
+          const max = Number(input.max);
+
+          const requested = Number(card.dataset.requested || 0);
+          const accepted = Number(card.dataset.accepted || 0);
+
+          // 選択済みカードの強調
+
+          card.classList.toggle(
+            "has-quantity",
+            input.validity.valid && quantity > 0
+          );
+
+          // 数量制限
+
+          minus.disabled = quantity <= 0;
+          plus.disabled = quantity >= max;
+
+          // 受け済みの割合
+
+          const acceptedPercent = requested > 0
+            ? Math.min(
+                100,
+                Math.max(0, accepted / requested * 100)
+              )
+            : 0;
+
+          // 有効な提供予定数
+
+          const previewQuantity =
+            input.validity.valid && Number.isFinite(quantity)
+              ? Math.max(0, Math.min(max, quantity))
+              : 0;
+
+          // 今回の提供予定の割合
+
+          const previewPercent = requested > 0
+            ? Math.min(
+                100 - acceptedPercent,
+                previewQuantity / requested * 100
+              )
+            : 0;
+
+          // オレンジのバー：受け済み
+
+          const acceptedFill = card.querySelector(
+            "[data-accepted-fill]"
+          );
+
+          if (acceptedFill) {
+            acceptedFill.style.width = `${acceptedPercent}%`;
+          }
+
+          // 緑のバー：今回の提供予定
+
+          const previewFill = card.querySelector(
+            "[data-preview-fill]"
+          );
+
+          if (previewFill) {
+            previewFill.style.left = `${acceptedPercent}%`;
+            previewFill.style.width = `${previewPercent}%`;
+          }
+
+          // 返信後の残り必要数（見込み）
+
+          const remaining = Math.max(
+            0,
+            max - previewQuantity
+          );
+
+          const remainingDisplay = card.querySelector(
+            "[data-preview-remaining]"
+          );
+
+          if (remainingDisplay) {
+            remainingDisplay.textContent =
+              remaining.toLocaleString("ja-JP");
+          }
+
+          // 返信後の充足率（見込み）
+
+          const totalPercent = requested > 0
+            ? Math.min(
+                100,
+                Math.max(
+                  0,
+                  (accepted + previewQuantity) / requested * 100
+                )
+              )
+            : 0;
+
+          const percentDisplay = card.querySelector(
+            "[data-preview-percent]"
+          );
+
+          if (percentDisplay) {
+            percentDisplay.textContent = requested > 0
+              ? `${Math.floor(totalPercent)}%`
+              : "-";
+          }
+
+          // アクセシビリティ用の表示も更新
+
+          const track = card.querySelector(".fulfillment-track");
+
+          if (track) {
+            track.setAttribute(
+              "aria-valuenow",
+              String(Math.floor(totalPercent))
+            );
+
+            track.setAttribute(
+              "aria-valuetext",
+              `充足率の見込み ${Math.floor(totalPercent)}%`
+            );
+          }
+
+          // 100%に到達したら文字を緑色にする
+
+          card.classList.toggle(
+            "is-preview-complete",
+            requested > 0 && totalPercent >= 100
+          );
+
+        }
+
+
+        // 数量変更時の更新
+
+        function updateQuantity() {
+
+          updateQuantityStyle();
+          updateSupplySummary();
+
+        }
+
+        // マイナスボタン
+
+        minus.addEventListener("click", () => {
+
+          if (Number(input.value) > 0) {
+
+            input.stepDown();
+
+            input.dispatchEvent(
+              new Event("input", { bubbles: true })
+            );
+
+          }
+
+        });
+
+        // プラスボタン
+
+        plus.addEventListener("click", () => {
+
+          if (Number(input.value) < Number(input.max)) {
+
+            input.stepUp();
+
+            input.dispatchEvent(
+              new Event("input", { bubbles: true })
+            );
+
+          }
+
+        });
+
+        // キーボードからの直接入力
+
+        input.addEventListener("input", updateQuantity);
+        input.addEventListener("change", updateQuantity);
+
+        // 初期表示
+
+        updateQuantityStyle();
+
+      });
+
+    updateSupplySummary();
+
+  </script>
+
 </body>
 </html>
