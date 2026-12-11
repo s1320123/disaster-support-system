@@ -7,6 +7,7 @@
 
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/business-theme.css">
+  <link rel="stylesheet" href="/css/common-layout.css">
 
   <style>
     label {
@@ -22,17 +23,20 @@
   </style>
 </head>
 
-<body class="business-page">
+<body class="business-page shared-business-layout">
+
+  <%- include('partials/sidebar', { activePage: 'messages' }) %>
   <header>
     <h1>Send LoRa Packet</h1>
   </header>
 
   <main>
-    <nav>
-      <a href="/">Dashboard</a>
-      <a href="/messages">Messages</a>
-      <a href="/send">Send</a>
-    </nav>
+
+    <div class="page-actions">
+      <a class="button-link" href="/messages">
+        メッセージ一覧に戻る
+      </a>
+    </div>
 
     <form class="card" method="post" action="/send">
       <label>

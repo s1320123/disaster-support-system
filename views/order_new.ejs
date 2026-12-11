@@ -7,6 +7,7 @@
 
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/business-theme.css">
+  <link rel="stylesheet" href="/css/common-layout.css">
 
   <link
     rel="stylesheet"
@@ -39,18 +40,14 @@
   </style>
 </head>
 
-<body class="business-page">
+<body class="business-page shared-business-layout">
+
+  <%- include('partials/sidebar', { activePage: 'order-new' }) %>
   <header>
     <h1>発注画面</h1>
   </header>
 
   <main>
-    <nav>
-      <a href="/mobile">Mobile Home</a>
-      <a href="/">GPS Dashboard</a>
-      <a href="/orders">発注一覧</a>
-      <a href="/requests">受注画面</a>
-    </nav>
 
     <form method="post" action="/orders">
       <div class="card form-section">
@@ -155,29 +152,311 @@
 
       <h2>必要物資</h2>
 
-      <div class="item-grid">
-        <% items.forEach(item => { %>
-          <div class="card">
-            <div class="item-title"><%= item.item_name %></div>
-            <p class="small"><%= item.category %> / 単位: <%= item.unit %></p>
+      <%
+        function getSupplyDesign(item) {
 
-            <label>
+          const name = String(item.item_name || "").trim();
+
+          const designs = {
+
+            // 食料・飲料
+            "水":           { emoji: "💧", color: "blue" },
+            "乾パン類":     { emoji: "🍞", color: "orange" },
+            "米飯類":       { emoji: "🍙", color: "orange" },
+            "その他食料":   { emoji: "🍱", color: "orange" },
+
+            // 医薬・衛生
+            "サプリメント": { emoji: "💊✨", color: "pink" },
+            "風邪薬":       { emoji: "🤧", color: "pink" },
+            "鎮痛薬":       { emoji: "💊", color: "pink" },
+            "胃薬":         { emoji: "🍽️💊", color: "pink" },
+            "目薬":         { emoji: "👁️", color: "pink" },
+            "包帯":         { emoji: "🩹", color: "pink" },
+            "湿布":         { emoji: "🩹❄️", color: "pink" },
+
+            // 生活用品
+            "毛布":         { emoji: "🛏️", color: "purple" },
+            "マット":       { emoji: "🟫", color: "purple" },
+            "クッション":   { emoji: "🛋️", color: "purple" },
+            "携帯用トイレ": { emoji: "🚽", color: "purple" },
+
+            // 電源・照明
+            "電池":         { emoji: "🔋", color: "yellow" },
+            "電灯":         { emoji: "🔦", color: "yellow" }
+
+          };
+
+          return designs[name] || {
+            emoji: "📦",
+            color: "orange"
+          };
+        }
+      %>
+
+      <div class="item-grid supply-item-grid">
+
+        <% items.forEach(item => { %>
+
+          <% const design = getSupplyDesign(item); %>
+
+          <div class="card supply-item-card"
+              data-item-name="<%= item.item_name %>"
+              data-item-unit="<%= item.unit %>"
+              data-item-emoji="<%= design.emoji %>">
+
+            <div class="supply-item-visual supply-color-<%= design.color %>">
+
+              <span class="supply-item-emoji" aria-hidden="true">
+                <%= design.emoji %>
+              </span>
+
+            </div>
+
+            <div class="item-title">
+              <%= item.item_name %>
+            </div>
+
+            <p class="small supply-item-meta">
+              <%= item.category %> / 単位: <%= item.unit %>
+            </p>
+
+          <div class="supply-quantity">
+
+            <label for="supply-qty-<%= item.item_code %>">
               必要数
+            </label>
+
+            <div class="quantity-control">
+
+              <button
+                type="button"
+                class="quantity-button quantity-minus"
+                aria-label="<%= item.item_name %>の数量を減らす">
+                −
+              </button>
+
               <input
+                id="supply-qty-<%= item.item_code %>"
                 type="number"
                 min="0"
                 value="0"
                 name="qty_<%= item.item_code %>">
-            </label>
+
+              <button
+                type="button"
+                class="quantity-button quantity-plus"
+                aria-label="<%= item.item_name %>の数量を増やす">
+                ＋
+              </button>
+
+            </div>
+
           </div>
+
+          </div>
+
         <% }) %>
+
       </div>
+
+      <!-- 発注内容の確認 -->
+
+      <section class="card supply-summary">
+
+        <div class="supply-summary-header">
+
+          <h2>📦 発注内容の確認</h2>
+
+          <span
+            id="supply-summary-count"
+            class="supply-summary-count"
+            aria-live="polite">
+            0 品目
+          </span>
+
+        </div>
+
+        <div id="supply-summary-empty"
+            class="supply-summary-empty">
+
+          <span class="supply-summary-empty-icon">
+            🛒
+          </span>
+
+          <p>まだ物資が選択されていません</p>
+
+        </div>
+
+        <div id="supply-summary-list"
+            class="supply-summary-list">
+        </div>
+
+        <p id="supply-summary-warning"
+          class="supply-summary-warning"
+          hidden>
+          数量が正しく入力されていない物資があります。
+        </p>
+
+      </section>
 
       <button type="submit">必要数を通知する</button>
     </form>
   </main>
 
   <script>
+
+// ========================================
+// 物資の数量入力
+// ========================================
+
+document.querySelectorAll(".quantity-control")
+  .forEach(control => {
+
+    const input = control.querySelector('input[type="number"]');
+    const minus = control.querySelector(".quantity-minus");
+    const plus = control.querySelector(".quantity-plus");
+    const card = control.closest(".supply-item-card");
+
+    function updateQuantityStyle() {
+      card.classList.toggle(
+        "has-quantity",
+        Number(input.value) > 0
+      );
+    }
+
+    minus.addEventListener("click", () => {
+
+      if (Number(input.value) > 0) {
+        input.stepDown();
+        input.dispatchEvent(
+          new Event("input", { bubbles: true })
+        );
+      }
+
+    });
+
+    plus.addEventListener("click", () => {
+
+      input.stepUp();
+      input.dispatchEvent(
+        new Event("input", { bubbles: true })
+      );
+
+    });
+
+    input.addEventListener("input", updateQuantityStyle);
+
+    updateQuantityStyle();
+
+  });
+
+// ========================================
+// 発注内容のリアルタイム確認
+// ========================================
+
+function updateSupplySummary() {
+
+  const cards = document.querySelectorAll(
+    ".supply-item-card"
+  );
+
+  const list = document.getElementById(
+    "supply-summary-list"
+  );
+
+  const count = document.getElementById(
+    "supply-summary-count"
+  );
+
+  const empty = document.getElementById(
+    "supply-summary-empty"
+  );
+
+  const warning = document.getElementById(
+    "supply-summary-warning"
+  );
+
+  list.replaceChildren();
+
+  let selectedCount = 0;
+  let hasInvalidQuantity = false;
+
+  cards.forEach(card => {
+
+    const input = card.querySelector(
+      'input[type="number"]'
+    );
+
+    const quantity = Number(input.value);
+
+    if (!input.validity.valid) {
+      hasInvalidQuantity = true;
+      return;
+    }
+
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+      return;
+    }
+
+    selectedCount++;
+
+    // 確認欄の1行を作成
+
+    const row = document.createElement("div");
+    row.className = "supply-summary-row";
+
+    const emoji = document.createElement("span");
+    emoji.className = "supply-summary-emoji";
+
+    const emojiInner = document.createElement("span");
+    emojiInner.className = "supply-summary-emoji-inner";
+    emojiInner.textContent = card.dataset.itemEmoji;
+    emojiInner.setAttribute("aria-hidden", "true");
+
+    emoji.appendChild(emojiInner);
+
+    const name = document.createElement("span");
+    name.className = "supply-summary-name";
+    name.textContent = card.dataset.itemName;
+
+    const amount = document.createElement("span");
+    amount.className = "supply-summary-amount";
+    amount.textContent = quantity.toLocaleString("ja-JP");
+
+    const unit = document.createElement("span");
+    unit.className = "supply-summary-unit";
+    unit.textContent = card.dataset.itemUnit;
+
+    row.append(emoji, name, amount, unit);
+
+    list.appendChild(row);
+
+  });
+
+  count.textContent = `${selectedCount} 品目`;
+
+  empty.hidden = selectedCount > 0;
+  list.hidden = selectedCount === 0;
+  warning.hidden = !hasInvalidQuantity;
+
+}
+
+// 数量が変更されたときに更新
+
+document.querySelectorAll(
+  '.supply-item-card input[type="number"]'
+).forEach(input => {
+
+  input.addEventListener("input", updateSupplySummary);
+
+  input.addEventListener("change", updateSupplySummary);
+
+});
+
+// 初期表示
+
+updateSupplySummary();
+
     const defaultLat = 37.5232692;
     const defaultLon = 139.9393367;
 

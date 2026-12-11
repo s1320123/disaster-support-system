@@ -1,0 +1,303 @@
+
+/* =========================================
+   Common Layout - Orange Theme
+   発注・受注画面 共通サイドバー
+========================================= */
+
+body.business-page.shared-business-layout {
+  display: grid;
+  grid-template-columns: 235px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  margin: 0;
+  background: #FFFAF3;
+  color: #44352B;
+}
+
+/* =========================================
+   サイドバー
+========================================= */
+
+.shared-business-layout > .shared-sidebar {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  position: sticky;
+  top: 0;
+  align-self: start;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 235px;
+  height: 100vh;
+  height: 100dvh;
+  padding: 24px 14px;
+
+  background: #FFF0DC;
+  border-right: 1px solid #EEDFCC;
+  box-sizing: border-box;
+  overflow-y: auto;
+  z-index: 1000;
+}
+
+/* ロゴ */
+
+.shared-sidebar .sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0 24px;
+  border-bottom: 1px solid #EEDFCC;
+}
+
+.shared-sidebar .brand-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 46px;
+  height: 46px;
+
+  background: #F59A42;
+  color: #44352B;
+  border-radius: 14px;
+}
+
+.shared-sidebar .brand-symbol svg {
+  width: 24px;
+  height: 24px;
+}
+
+.shared-sidebar .sidebar-brand strong {
+  display: block;
+  color: #44352B;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.shared-sidebar .sidebar-brand small {
+  display: block;
+  color: #806E60;
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.shared-sidebar .sidebar-section-title {
+  color: #806E60;
+  font-size: 11px;
+  margin: 24px 10px 12px;
+}
+
+/* =========================================
+   ナビゲーション
+========================================= */
+
+.business-page .shared-sidebar .dashboard-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  margin: 0;
+  padding: 0;
+
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+.business-page .shared-sidebar .dashboard-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+
+  width: 100%;
+  min-height: 52px;
+  padding: 12px;
+  margin: 0;
+
+  background: transparent;
+  color: #44352B;
+  border: none;
+  border-radius: 12px;
+
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  box-sizing: border-box;
+
+  transition: background .2s ease;
+}
+
+.business-page .shared-sidebar .dashboard-nav a svg {
+  width: 23px;
+  height: 23px;
+  flex-shrink: 0;
+}
+
+.business-page .shared-sidebar .dashboard-nav a:hover {
+  background: #FFE0BD;
+  color: #44352B;
+}
+
+.business-page .shared-sidebar .dashboard-nav a.active {
+  background: #F59A42;
+  color: #382617;
+  box-shadow: none;
+  font-weight: 700;
+}
+
+/* フッター */
+
+.shared-sidebar .sidebar-footer {
+  margin-top: auto;
+  padding: 20px 8px 0;
+  font-size: 11px;
+  color: #806E60;
+}
+
+.shared-sidebar .sidebar-status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #806E60;
+}
+
+/* =========================================
+   メインコンテンツ
+========================================= */
+
+.shared-business-layout > header {
+  grid-column: 2;
+  grid-row: 1;
+
+  padding: 22px 28px;
+  background: #F59A42;
+  color: #44352B;
+  border-bottom: 1px solid #E58A33;
+  min-width: 0;
+}
+
+.shared-business-layout > header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.shared-business-layout > main {
+  grid-column: 2;
+  grid-row: 2;
+
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 24px;
+
+  box-sizing: border-box;
+}
+
+/* =========================================
+   スマートフォン対応
+========================================= */
+
+@media (max-width: 800px) {
+
+  body.business-page.shared-business-layout {
+    display: block;
+  }
+
+  .shared-business-layout > .shared-sidebar {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    width: 100%;
+    height: auto;
+    min-height: 0;
+
+    padding: 8px 6px
+      calc(8px + env(safe-area-inset-bottom, 0px));
+
+    background: #FFF0DC;
+    border: none;
+    border-top: 1px solid #EEDFCC;
+
+    box-shadow: 0 -4px 20px rgba(68, 53, 43, .08);
+    overflow: visible;
+    z-index: 1100;
+  }
+
+  .shared-business-layout .sidebar-brand,
+  .shared-business-layout .sidebar-section-title,
+  .shared-business-layout .sidebar-footer {
+    display: none;
+  }
+
+  .business-page .shared-sidebar .dashboard-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .business-page .shared-sidebar .dashboard-nav a {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 0;
+    min-height: 58px;
+    padding: 7px 2px;
+    gap: 5px;
+
+    font-size: 10px;
+    line-height: 1.3;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .business-page .shared-sidebar .dashboard-nav a svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .shared-business-layout > header {
+    padding: 16px;
+  }
+
+  .shared-business-layout > header h1 {
+    font-size: 20px;
+  }
+
+  .shared-business-layout > main {
+    padding: 12px 12px
+      calc(100px + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* 各画面固有の操作ボタン */
+
+.shared-business-layout .page-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 800px) {
+  .shared-business-layout .page-actions {
+    margin-bottom: 14px;
+  }
+
+  .shared-business-layout .page-actions a {
+    width: 100%;
+    text-align: center;
+    box-sizing: border-box;
+  }
+}

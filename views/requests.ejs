@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -6,20 +7,18 @@
   <title>受注画面</title>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/business-theme.css">
+  <link rel="stylesheet" href="/css/common-layout.css">
 </head>
 
-<body class="business-page">
+<body class="business-page shared-business-layout">
+
+  <%- include('partials/sidebar', { activePage: 'requests' }) %>
+
   <header>
     <h1>受注画面</h1>
   </header>
 
   <main>
-    <nav>
-      <a href="/mobile">Mobile Home</a>
-      <a href="/">GPS Dashboard</a>
-      <a href="/orders">発注一覧</a>
-      <a href="/orders/new">新規発注</a>
-    </nav>
 
     <div class="card">
       <p>周辺から届いた発注リクエストのモック一覧です。</p>
@@ -27,37 +26,191 @@
 
     <div class="orders-table-scroll">
       <table class="responsive-table">
+
         <thead>
           <tr>
             <th>Order ID</th>
             <th>発注ノード</th>
             <th>対象領域</th>
-            <th>必要数合計</th>
-            <th>受け数合計</th>
-            <th>残数合計</th>
-            <th>作成日時</th>
-            <th>Reply</th>
+            <th>状態</th>
+            <th>充足状況</th>
+            <th>作成日時 (JST)</th>
+            <th>返信</th>
           </tr>
         </thead>
 
         <tbody>
+
           <% orders.forEach(o => { %>
+
             <tr>
-              <td data-label="Order ID"><%= o.order_id %></td>
-              <td data-label="発注ノード"><%= o.requester_node %></td>
-              <td data-label="対象領域"><%= o.target_area %></td>
-              <td data-label="必要数合計"><%= o.total_requested || 0 %></td>
-              <td data-label="受け数合計"><%= o.total_accepted || 0 %></td>
-              <td data-label="残数合計"><%= o.total_remaining || 0 %></td>
-              <td data-label="作成日時"><%= o.created_at %></td>
-              <td data-label="Reply">
-                <a href="/requests/<%= o.order_id %>/reply">提供可能数を返す</a>
+
+              <td data-label="Order ID">
+                <%= o.order_id %>
               </td>
+
+              <td data-label="発注ノード">
+                <%= o.requester_node %>
+              </td>
+
+              <td data-label="対象領域">
+                <%= o.target_area %>
+              </td>
+
+              <!-- 状態表示 -->
+
+              <td data-label="状態">
+
+                <% if (o.status === 'open') { %>
+
+                  <span class="order-status-badge badge-open">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                      <circle cx="12" cy="12" r="9"/>
+                      <path d="M12 7v5l3 2"/>
+
+                    </svg>
+
+                    対応待ち
+
+                  </span>
+
+                <% } else if (o.status === 'fulfilled') { %>
+
+                  <span class="order-status-badge badge-fulfilled">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                      <circle cx="12" cy="12" r="9"/>
+                      <path d="m8 12 3 3 5-6"/>
+
+                    </svg>
+
+                    充足済み
+
+                  </span>
+
+                <% } else { %>
+
+                  <span class="order-status-badge badge-other">
+                    <%= o.status || '状態不明' %>
+                  </span>
+
+                <% } %>
+
+              </td>
+
+              <!-- 物資充足状況 -->
+
+              <td data-label="充足状況">
+
+                <%
+                  const requested = Number(o.total_requested || 0);
+                  const accepted = Number(o.total_accepted || 0);
+                  const remaining = Number(o.total_remaining || 0);
+
+                  const percentage = requested > 0
+                    ? Math.min(100, Math.max(0,
+                        accepted / requested * 100))
+                    : 0;
+
+                  const isFulfilled =
+                    requested > 0 && accepted >= requested;
+                %>
+
+                <div class="fulfillment-status">
+
+                  <div class="fulfillment-top">
+
+                    <span class="fulfillment-count">
+                      <%= accepted %> / <%= requested %>
+                    </span>
+
+                    <span class="fulfillment-percent
+                      <%= isFulfilled ? 'is-complete' : '' %>">
+
+                      <%= requested > 0
+                        ? Math.floor(percentage) + '%'
+                        : '-' %>
+
+                    </span>
+
+                  </div>
+
+                  <progress
+                    class="fulfillment-progress <%= isFulfilled ? 'is-complete' : '' %>"
+                    value="<%= percentage %>"
+                    max="100"
+                    aria-label="物資充足率">
+                  </progress>
+
+                  <div class="fulfillment-bottom">
+                    残り：<%= remaining %>
+                  </div>
+
+                </div>
+
+              </td>
+
+              <td data-label="作成日時 (JST)">
+                <%
+                  const createdAt = o.created_at
+                    ? new Date(o.created_at)
+                    : null;
+                %>
+
+                <% if (createdAt && !Number.isNaN(createdAt.getTime())) { %>
+
+                  <div class="datetime-display">
+
+                    <span class="datetime-date">
+                      <%= createdAt.toLocaleDateString('ja-JP', {
+                        timeZone: 'Asia/Tokyo',
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit'
+                      }) %>
+                    </span>
+
+                    <span class="datetime-time">
+                      <%= createdAt.toLocaleTimeString('ja-JP', {
+                        timeZone: 'Asia/Tokyo',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hourCycle: 'h23'
+                      }) %>
+                    </span>
+
+                  </div>
+
+                <% } else { %>
+                  -
+                <% } %>
+              </td>
+
             </tr>
+
           <% }) %>
+
         </tbody>
+
       </table>
     </div>
+
   </main>
+
 </body>
 </html>

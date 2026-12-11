@@ -6,19 +6,23 @@
   <title>Received Messages</title>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/business-theme.css">
+  <link rel="stylesheet" href="/css/common-layout.css">
 </head>
 
-<body class="business-page">
+<body class="business-page shared-business-layout">
+
+  <%- include('partials/sidebar', { activePage: 'messages' }) %>
   <header>
     <h1>Received Messages</h1>
   </header>
 
   <main>
-    <nav>
-      <a href="/">Dashboard</a>
-      <a href="/messages">Messages</a>
-      <a href="/send">Send</a>
-    </nav>
+
+    <div class="page-actions">
+      <a class="button-link primary" href="/send">
+        メッセージ送信
+      </a>
+    </div>
 
     <div class="orders-table-scroll">
       <table>
