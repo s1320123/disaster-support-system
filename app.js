@@ -4,36 +4,7 @@ const express = require("express");
 const Redis = require("ioredis");
 const sqlite3 = require("sqlite3").verbose();
 
-// 通知システム用
-const http = require("http");
-const { Server } = require("socket.io");
-
 const app = express();
-
-// ExpressとSocket.IOで共通のHTTPサーバーを使用
-const server = http.createServer(app);
-const io = new Server(server);
-
-// ブラウザとの接続を確認
-io.on("connection", async (socket) => {
-  try {
-    const nodeId = await getLocalNodeId();
-
-    // 現在の基地局専用ルームに参加
-    socket.join(`node:${nodeId}`);
-
-    console.log(
-      `[NOTIFICATION] ${socket.id} joined node:${nodeId}`
-    );
-
-    socket.on("disconnect", () => {
-      console.log("[NOTIFICATION] Disconnected:", socket.id);
-    });
-  } catch (err) {
-    console.error("[NOTIFICATION-CONNECT-ERR]", err);
-    socket.disconnect(true);
-  }
-});
 
 const PORT = process.env.PORT || 3000;
 const REDIS_URL = process.env.REDIS_URL || "redis://127.0.0.1:6379";
@@ -41,56 +12,6 @@ const SQLITE_PATH = process.env.SQLITE_PATH || "/var/lib/lora-gateway/gateway.db
 
 const redis = new Redis(REDIS_URL);
 const db = new sqlite3.Database(SQLITE_PATH);
-
-
-/* ========================================
-   Pythonからの通知イベントを受信
-======================================== */
-
-// 通常のRedis接続とは別に購読専用接続を作成
-const notificationSubscriber = new Redis(REDIS_URL);
-
-notificationSubscriber.on("error", (err) => {
-  console.error("[NOTIFICATION-REDIS-ERR]", err);
-});
-
-notificationSubscriber.subscribe(
-  "event:notification:new"
-).catch((err) => {
-  console.error("[NOTIFICATION-SUBSCRIBE-ERR]", err);
-});
-
-
-notificationSubscriber.on("message", async (channel, message) => {
-  if (channel !== "event:notification:new") return;
-
-  try {
-    const event = JSON.parse(message);
-    const localNodeId = await getLocalNodeId();
-
-    if (event.node_id !== localNodeId) return;
-
-    if (
-      typeof event.order_id !== "string" ||
-      !event.order_id.startsWith("lora-")
-    ) {
-      return;
-    }
-
-    // ブラウザに通知一覧の再取得を指示
-    io.to(`node:${localNodeId}`)
-      .emit("notification:refresh");
-
-    console.log(
-      `[NOTIFICATION] Refresh sent to node:${localNodeId}`
-    );
-
-  } catch (err) {
-    console.error("[NOTIFICATION-RECEIVE-ERR]", err);
-  }
-});
-
-
 
 // LoRa config.OWN_ID is published by mesh_daemon.py into this local Redis.
 const LOCAL_NODE_ID_KEY = "lora:gateway:local_node_id";
@@ -178,124 +99,6 @@ app.get("/mobile", (req, res) => {
   res.render("mobile_home");
 });
 
-// ========================================
-// 通知システム：テスト通知の保存
-// ========================================
-
-// 開発環境限定のテストAPI
-if (process.env.NODE_ENV === "development") {
-  app.post("/api/notifications/test", async (req, res) => {
-    try {
-      const nodeId = await getLocalNodeId();
-
-      const result = await dbRun(
-        `INSERT INTO notifications
-         (node_id, type, title, message)
-         VALUES (?, ?, ?, ?)`,
-        [
-          nodeId,
-          "order",
-          "テスト通知",
-          "新しい物資の発注が届きました"
-        ]
-      );
-
-      // 保存した通知を取得
-      const notification = await dbGet(
-        "SELECT * FROM notifications WHERE id = ?",
-        [result.lastID]
-      );
-
-// 接続中のブラウザへリアルタイム配信
-io.to(`node:${notification.node_id}`)
-  .emit("notification:new", notification);
-
-      res.json({
-        success: true,
-        notificationId: result.lastID,
-        nodeId: nodeId
-      });
-    } catch (err) {
-      console.error("[NOTIFICATION-TEST-ERR]", err);
-      res.status(500).json({
-        success: false,
-        error: "通知の保存に失敗しました"
-      });
-    }
-  });
-}
-
-// ========================================
-// 通知一覧を取得するAPI
-// ========================================
-app.get("/api/notifications", async (req, res) => {
-  try {
-    const nodeId = await getLocalNodeId();
-
-    const notifications = await dbAll(
-      `SELECT
-         id,
-         node_id,
-         type,
-         title,
-         message,
-         is_read,
-         created_at
-       FROM notifications
-       WHERE node_id = ?
-       ORDER BY id DESC
-       LIMIT 50`,
-      [nodeId]
-    );
-
-    res.json(notifications);
-
-  } catch (err) {
-    console.error("[NOTIFICATION-LIST-ERR]", err);
-
-    res.status(500).json({
-      error: "通知一覧の取得に失敗しました"
-    });
-  }
-});
-
-// ========================================
-// 通知を既読にするAPI
-// ========================================
-app.post("/api/notifications/:id/read", async (req, res) => {
-  try {
-    const nodeId = await getLocalNodeId();
-    const notificationId = Number(req.params.id);
-
-    if (!Number.isSafeInteger(notificationId) || notificationId <= 0) {
-      return res.status(400).json({
-        error: "無効な通知IDです"
-      });
-    }
-
-    const result = await dbRun(
-      `UPDATE notifications
-       SET is_read = 1
-       WHERE id = ? AND node_id = ?`,
-      [notificationId, nodeId]
-    );
-
-    if (result.changes === 0) {
-      return res.status(404).json({
-        error: "通知が見つかりません"
-      });
-    }
-
-    res.json({ success: true });
-
-  } catch (err) {
-    console.error("[NOTIFICATION-READ-ERR]", err);
-    res.status(500).json({
-      error: "既読処理に失敗しました"
-    });
-  }
-});
-
 app.post("/send", async (req, res) => {
   const packet = {
     packet_id: `web-${Date.now()}`,
@@ -356,9 +159,36 @@ app.get("/api/nodes", async (req, res) => {
        ORDER BY node_id`
     );
 
-    res.json({
-      nodes: nodes
-    });
+    // Merge live LoRa node positions/roles with the existing SQLite list.
+    // A BASE/RELAY may not have a row in mobile_nodes.
+    const byId = new Map(nodes.map(n => [String(n.node_id), { ...n }]));
+    const keys = await redis.keys("lora:nodes:*");
+    if (keys.length > 0) {
+      const raws = await redis.mget(...keys);
+      for (let index = 0; index < keys.length; index++) {
+        try {
+          const state = JSON.parse(raws[index] || "null");
+          if (!state || typeof state !== "object") continue;
+          const nodeId = String(state.node_id || keys[index].slice("lora:nodes:".length));
+          if (!/^\d{4}$/.test(nodeId)) continue;
+          const lat = Number(state.lat), lon = Number(state.lon);
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+          const old = byId.get(nodeId) || {};
+          const role = ["BASE", "RELAY", "MOBILE"].includes(state.role)
+            ? state.role : (old.role || null);
+          byId.set(nodeId, {
+            ...old, node_id: nodeId, lat, lon,
+            updated_at: state.updated_at ?? old.updated_at ?? null,
+            role, node_role: role, type: role,
+            source: state.source || null,
+          });
+        } catch (err) {
+          console.warn("[API-NODES] invalid Redis node", keys[index], err.message);
+        }
+      }
+    }
+    res.json({ nodes: Array.from(byId.values()).sort((a,b) =>
+      String(a.node_id).localeCompare(String(b.node_id))) });
   } catch (err) {
     console.error("[API-NODES-ERR]", err);
 
@@ -369,9 +199,8 @@ app.get("/api/nodes", async (req, res) => {
   }
 });
 
-server.listen(PORT, "127.0.0.1", () => {
+app.listen(PORT, "127.0.0.1", () => {
   console.log(`LoRa gateway web app listening on http://127.0.0.1:${PORT}`);
-  console.log("[NOTIFICATION] Socket.IO ready");
 });
 
 app.get("/orders/new", async (req, res) => {
@@ -638,9 +467,9 @@ app.get("/orders/:orderId", async (req, res) => {
   const receiptStatus = {};
   for (const offer of offers) {
     if (String(offer.offer_id).startsWith("lora-reply-")) {
-      const askId = offer.offer_id.slice("lora-reply-".length);
+      const replyId = offer.offer_id.slice("lora-reply-".length).replace(/~/g, ":");
       receiptStatus[offer.offer_id] = Boolean(
-        await redis.exists(`lora:orders:receipt_tx:${askId}`)
+        await redis.exists(`lora:orders:receipt_tx:${replyId}`)
       );
     }
   }
@@ -671,6 +500,50 @@ app.get("/orders/:orderId", async (req, res) => {
   });
 });
 
+// Requester BASE: requeue an already issued receipt(C), e.g. if its first
+// transmission was lost. No additional SQLite fulfillment occurs here.
+app.post("/orders/:orderId/receipt/retry", async (req, res) => {
+  try {
+    const orderId = req.params.orderId;
+    const offerId = String(req.body.offer_id || "");
+    if (!offerId.startsWith("lora-reply-")) {
+      return res.status(400).send("LoRa受領通知のみ再送できます");
+    }
+    const replyId = offerId.slice("lora-reply-".length).replace(/~/g, ":");
+    const askPktId = replyId.split(":")[0];
+    const row = await dbGet(
+      "SELECT 1 FROM offers WHERE offer_id=? AND order_id=?",
+      [offerId, orderId]
+    );
+    if (!row || !/^[0-9A-Za-z]+-[0-9A-Za-z]+:[0-9A-Z]+:[0-9A-Z]+$/.test(replyId)) {
+      return res.status(404).send("受領回答が見つかりません");
+    }
+    const [queued, payload] = await Promise.all([
+      redis.exists(`lora:orders:receipt_tx:${replyId}`),
+      redis.get(`lora:orders:receipt_payload:${replyId}`),
+    ]);
+    if (!queued || !payload) {
+      return res.status(409).send("元の受領通知の送信データが見つかりません");
+    }
+    const event = {
+      type: "ORDER_RECEIPT_RETRANSMIT",
+      order_id: orderId,
+      ask_pkt_id: askPktId,
+      reply_id: replyId,
+    };
+    const subscribers = await redis.publish(
+      "event:business:receipt_created", JSON.stringify(event)
+    );
+    if (!subscribers) {
+      return res.status(503).send("mesh_daemon.pyが受領再送イベントを受け取れません");
+    }
+    res.redirect(`/orders/${encodeURIComponent(orderId)}`);
+  } catch (err) {
+    console.error("[ORDER-RECEIPT-RETRY-ERR]", err);
+    res.status(500).send("受領通知再送に失敗しました");
+  }
+});
+
 // Requester BASE: after physically receiving items, request one REPLY(C).
 // The mesh daemon is responsible for generating and queueing the LoRa packet.
 app.post("/orders/:orderId/receipt", async (req, res) => {
@@ -681,10 +554,16 @@ app.post("/orders/:orderId/receipt", async (req, res) => {
       return res.status(400).send("LoRaからの回答のみ受領確認できます");
     }
 
-    const askPktId = offerId.slice("lora-reply-".length);
-    if (!/^[0-9A-Za-z]+-[0-9A-Za-z]+$/.test(askPktId)) {
-      return res.status(400).send("Invalid ASK packet ID");
+    const encodedReply = offerId.slice("lora-reply-".length);
+    const parts = encodedReply.split("~");
+    if (parts.length !== 3 ||
+        !/^[0-9A-Za-z]+-[0-9A-Za-z]+$/.test(parts[0]) ||
+        !/^[0-9A-Z]+$/.test(parts[1]) ||
+        !/^[0-9A-Z]+$/.test(parts[2])) {
+      return res.status(400).send("Invalid LoRa reply identity");
     }
+    const [askPktId, responder36, replySeq] = parts;
+    const replyId = `${askPktId}:${responder36}:${replySeq}`;
 
     const rows = await dbAll(
       `SELECT o.responder_node, oi.item_code, oi.accepted_qty
@@ -703,8 +582,8 @@ app.post("/orders/:orderId/receipt", async (req, res) => {
 
     const [originalRaw, replyRaw, targetRaw] = await Promise.all([
       redis.get(`lora:orders:outgoing:${askPktId}`),
-      redis.get(`lora:orders:reply_received:${askPktId}`),
-      redis.get(`lora:orders:reply_position:${askPktId}`),
+      redis.get(`lora:orders:reply_received:${replyId}`),
+      redis.get(`lora:orders:reply_position:${replyId}`),
     ]);
     if (!originalRaw || !replyRaw || !targetRaw) {
       return res.status(409).send("元のASK/REPLY/送信先位置が未登録です");
@@ -722,14 +601,23 @@ app.post("/orders/:orderId/receipt", async (req, res) => {
       return res.status(409).send("発注情報と回答情報が一致しません");
     }
 
-    if (await redis.exists(`lora:orders:receipt_tx:${askPktId}`)) {
+    if (await redis.exists(`lora:orders:receipt_tx:${replyId}`)) {
       return res.status(409).send("この物資の受領通知は送信キュー登録済みです");
+    }
+    const itemState = await dbGet(
+      "SELECT requested_qty, fulfilled_qty FROM order_items WHERE order_id=? AND item_code=?",
+      [orderId, offer.item_code]
+    );
+    if (!itemState || Number(itemState.fulfilled_qty) + receivedQty > Number(itemState.requested_qty)) {
+      return res.status(409).send("この受領数量は発注数を超過します");
     }
 
     const event = {
       type: "ORDER_RECEIPT",
       order_id: orderId,
       ask_pkt_id: askPktId,
+      reply_id: replyId,
+      reply_seq: replySeq,
       responder_node: offer.responder_node,
       received_qty: receivedQty,
       created_at: nowIso(),
@@ -742,7 +630,33 @@ app.post("/orders/:orderId/receipt", async (req, res) => {
     if (listeners < 1) {
       return res.status(503).send("mesh_daemon.pyが受領イベントを購読していません");
     }
-    console.log(`[ORDER-RECEIPT-EVENT] ask=${askPktId} qty=${receivedQty}`);
+    // The requester has explicitly confirmed physical receipt. Only now
+    // increase fulfilled_qty; accepting P alone must never fulfill an order.
+    // The receipt_tx key prevents the same confirmation from being counted twice.
+    const now = nowIso();
+    const updated = await dbRun(
+      `UPDATE order_items
+          SET fulfilled_qty = fulfilled_qty + ?
+        WHERE order_id = ? AND item_code = ?
+          AND fulfilled_qty + ? <= requested_qty`,
+      [receivedQty, orderId, offer.item_code, receivedQty]
+    );
+    if (updated.changes !== 1) {
+      console.error(`[ORDER-RECEIPT-LOCAL] quantity update skipped reply=${replyId}`);
+    }
+    const totals = await dbGet(
+      "SELECT SUM(requested_qty) AS requested, SUM(fulfilled_qty) AS fulfilled " +
+      "FROM order_items WHERE order_id=?",
+      [orderId]
+    );
+    const status = totals && Number(totals.requested) > 0 &&
+      Number(totals.fulfilled) >= Number(totals.requested)
+      ? "fulfilled" : "open";
+    await dbRun(
+      "UPDATE orders SET status=?, updated_at=? WHERE order_id=?",
+      [status, now, orderId]
+    );
+    console.log(`[ORDER-RECEIPT-EVENT] reply=${replyId} qty=${receivedQty} status=${status}`);
     res.redirect(`/orders/${encodeURIComponent(orderId)}`);
   } catch (err) {
     console.error("[ORDER-RECEIPT-ERR]", err);
@@ -793,6 +707,65 @@ app.get("/requests/:orderId/reply", async (req, res) => {
   );
 
   res.render("request_reply", { order, items });
+});
+
+// Responder BASE: resend an existing, unconfirmed LoRa REPLY(P) without
+// creating another offer or changing quantities. The daemon reuses the same
+// reply identity and emits two RF copies (subject to a short cooldown).
+app.post("/requests/:orderId/offers/:offerId/retry", async (req, res) => {
+  try {
+    const { orderId, offerId } = req.params;
+    if (!orderId.startsWith("lora-")) {
+      return res.status(400).send("LoRa発注以外は再送できません");
+    }
+    const responderNode = await getLocalNodeId();
+    const row = await dbGet(
+      `SELECT o.offer_id, o.responder_node, o.order_id,
+              oi.item_code, oi.accepted_qty
+         FROM offers o JOIN offer_items oi ON oi.offer_id=o.offer_id
+        WHERE o.offer_id=? AND o.order_id=?`,
+      [offerId, orderId]
+    );
+    if (!row || String(row.responder_node) !== String(responderNode)) {
+      return res.status(404).send("この基地局の受注回答が見つかりません");
+    }
+    const receipt = await dbGet(
+      "SELECT 1 FROM order_receipts WHERE offer_id=? LIMIT 1",
+      [offerId]
+    );
+    if (receipt) {
+      return res.status(409).send("受領確認済みのため再送できません");
+    }
+    const askPktId = orderId.slice("lora-".length);
+    const replyId = await redis.get(`lora:orders:reply_offer_tx:${offerId}`);
+    if (!replyId) {
+      return res.status(409).send("元のLoRa REPLYが記録されていません");
+    }
+    if (await redis.exists(`lora:orders:receipt_received:${replyId}`)) {
+      return res.status(409).send("受領確認Cを受信済みです");
+    }
+    const sentRaw = await redis.get(`lora:orders:reply_sent:${replyId}`);
+    if (!sentRaw || !JSON.parse(sentRaw).payload_hex) {
+      return res.status(409).send("元の送信データがありません。今回の修正版で新たに作成した回答から再送できます");
+    }
+    const event = {
+      type: "ORDER_REPLY_RETRANSMIT",
+      order_id: orderId,
+      offer_id: offerId,
+      ask_pkt_id: askPktId,
+    };
+    const subscribers = await redis.publish(
+      "event:business:offer_created", JSON.stringify(event)
+    );
+    if (!subscribers) {
+      return res.status(503).send("mesh_daemon.pyが受注再送イベントを受け取れません");
+    }
+    console.log(`[ORDER-REPLY-RETRY-EVENT] reply=${replyId}`);
+    res.redirect(`/orders/${encodeURIComponent(orderId)}`);
+  } catch (err) {
+    console.error("[ORDER-REPLY-RETRY-ERR]", err);
+    res.status(500).send("受注REPLY再送に失敗しました");
+  }
 });
 
 app.post("/requests/:orderId/reply", async (req, res) => {
@@ -870,10 +843,14 @@ app.post("/requests/:orderId/reply", async (req, res) => {
      WHERE order_id = ?`,
     [orderId]
   );
-  const newStatus =
-    summary && Number(summary.total_remaining) === 0
-      ? "fulfilled"
-      : "open";
+  // A LoRa offer is not physical receipt. Keep the order open until C is
+  // recorded by the responder; remaining_qty represents available/unoffered
+  // quantity, NOT delivered quantity.
+  const newStatus = askPktId
+    ? "open"
+    : (summary && Number(summary.total_remaining) === 0
+        ? "fulfilled"
+        : "open");
 
   await dbRun(
     `UPDATE orders
