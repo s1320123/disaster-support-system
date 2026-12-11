@@ -5,9 +5,95 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>発注詳細</title>
   <link rel="stylesheet" href="/css/style.css">
+  <!-- Dark styling scoped to order details only; preserves Step 4 retry UI. -->
+  <style>
+    body.order-detail-dark {
+      color-scheme: dark;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    .order-detail-dark header {
+      background: #111c31;
+      color: #f8fafc;
+      border-bottom: 1px solid #334155;
+    }
+    .order-detail-dark h1,
+    .order-detail-dark h2,
+    .order-detail-dark strong {
+      color: #f8fafc;
+    }
+    .order-detail-dark .card {
+      background: #172338;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      color: #e2e8f0;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+    }
+    .order-detail-dark table {
+      color: #e2e8f0;
+      background: transparent;
+      border-color: #334155;
+    }
+    .order-detail-dark table th {
+      background: #24334a;
+      color: #f1f5f9;
+      border-color: #334155;
+    }
+    .order-detail-dark table td {
+      background: transparent;
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+    .order-detail-dark table tr {
+      background: transparent;
+      border-color: #334155;
+    }
+    .order-detail-dark table tbody tr:nth-child(even) td {
+      background: rgba(255, 255, 255, 0.025);
+    }
+    .order-detail-dark nav a {
+      color: #c4dcff;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+    }
+    .order-detail-dark nav a:hover {
+      background: #2a3b56;
+      color: #fff;
+    }
+    .order-detail-dark nav a.primary,
+    .order-detail-dark button {
+      background: #2563eb;
+      color: #fff;
+      border: 1px solid #3b82f6;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .order-detail-dark button:hover,
+    .order-detail-dark nav a.primary:hover {
+      background: #1d4ed8;
+    }
+    .order-detail-dark input,
+    .order-detail-dark select,
+    .order-detail-dark textarea {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+    }
+    .order-detail-dark .status-fulfilled {
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+    @media (max-width: 760px) {
+      .order-detail-dark .responsive-table td::before {
+        color: #94a3b8;
+      }
+    }
+  </style>
 </head>
 
-<body>
+<body class="order-detail-dark">
   <header>
     <h1>発注詳細</h1>
   </header>
@@ -58,45 +144,22 @@
         <tr><th>状態</th><td class="status-<%= order.status %>"><%= order.status %></td></tr>
         <tr><th>備考</th><td><%= order.note %></td></tr>
         <tr>
-          <td data-label="作成日時">
-            <%= o.created_at
-              ? new Date(o.created_at).toLocaleString('ja-JP', {
-                  timeZone: 'Asia/Tokyo',
-                  year: 'numeric',
-                  month: '2-digit',
-                  day: '2-digit',
-                  hour: '2-digit',
-                  minute: '2-digit'
-                })
-              : '-' %>
-          </td>
-          <td>
-            <%= order.created_at
-              ? new Date(order.created_at).toLocaleString('ja-JP', {
-                  timeZone: 'Asia/Tokyo',
-                  year: 'numeric',
-                  month: '2-digit',
-                  day: '2-digit',
-                  hour: '2-digit',
-                  minute: '2-digit'
-                })
-              : '-' %>
-          </td>
+          <th>作成日時</th>
+          <td><%= order.created_at
+            ? new Date(order.created_at).toLocaleString('ja-JP', {
+                timeZone: 'Asia/Tokyo',
+                year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit'
+              }) : '-' %></td>
         </tr>
         <tr>
           <th>更新日時</th>
-          <td>
-            <%= order.updated_at
-              ? new Date(order.updated_at).toLocaleString('ja-JP', {
-                  timeZone: 'Asia/Tokyo',
-                  year: 'numeric',
-                  month: '2-digit',
-                  day: '2-digit',
-                  hour: '2-digit',
-                  minute: '2-digit'
-                })
-              : '-' %>
-          </td>
+          <td><%= order.updated_at
+            ? new Date(order.updated_at).toLocaleString('ja-JP', {
+                timeZone: 'Asia/Tokyo',
+                year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit'
+              }) : '-' %></td>
         </tr>
       </table>
     </div>
@@ -139,15 +202,13 @@
             <th>状態</th>
             <th>備考</th>
             <th>作成日時</th>
+            <th>再送</th>
           </tr>
         </thead>
-          <tbody>
-            <% if (offers.length === 0) { %>
-              <tr>
-                <td colspan="5">認証０</td>
-              </tr>
-            <% } %>
-
+        <tbody>
+          <% if (offers.length === 0) { %>
+            <tr><td colspan="6">受注返信はありません</td></tr>
+          <% } %>
           <% offers.forEach(o => { %>
             <tr>
               <td data-label="Offer ID"><%= o.offer_id %></td>
@@ -155,6 +216,23 @@
               <td data-label="状態"><%= o.status %></td>
               <td data-label="備考"><%= o.note %></td>
               <td data-label="作成日時"><%= o.created_at %></td>
+              <td data-label="再送">
+                <%
+                  const loraOrder = String(order.order_id).startsWith('lora-');
+                  const alreadyReceived = typeof receipts !== 'undefined' &&
+                    receipts.some(r => String(r.offer_id) === String(o.offer_id));
+                %>
+                <% if (loraOrder && !alreadyReceived) { %>
+                  <form method="POST"
+                    action="/requests/<%= encodeURIComponent(order.order_id) %>/offers/<%= encodeURIComponent(o.offer_id) %>/retry">
+                    <button type="submit">未受領のREPLYを再送</button>
+                  </form>
+                <% } else if (alreadyReceived) { %>
+                  受領済み
+                <% } else { %>
+                  -
+                <% } %>
+              </td>
             </tr>
           <% }) %>
         </tbody>
@@ -219,7 +297,12 @@
 
                   <% if (isReceiptQueued) { %>
 
-                    <strong>✅ 受領完了</strong>
+                    <strong>受領済み・C送信登録済み</strong>
+                    <form method="POST"
+                      action="/orders/<%= encodeURIComponent(order.order_id) %>/receipt/retry">
+                      <input type="hidden" name="offer_id" value="<%= i.offer_id %>">
+                      <button type="submit">受領確認Cを再送</button>
+                    </form>
 
                   <% } else { %>
 

@@ -21,6 +21,17 @@ SYNC_INTERVAL_SEC = 1.0
 ORDER_SYNC_INTERVAL_SEC = 5.0
 
 
+def _base36(n):
+    chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    if n <= 0:
+        return "0"
+    result = ""
+    while n:
+        n, digit = divmod(n, 36)
+        result = chars[digit] + result
+    return result
+
+
 def utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -159,10 +170,12 @@ def ensure_schema(conn):
         """
     )
 
-    # REPLY(C): one receipt confirmation per ASK.
+    # New receipts must be identified by reply, not by ASK.
     conn.execute(
         """CREATE TABLE IF NOT EXISTS order_receipts (
-            ask_pkt_id TEXT PRIMARY KEY,
+            reply_id TEXT PRIMARY KEY,
+            offer_id TEXT,
+            ask_pkt_id TEXT NOT NULL,
             order_id TEXT NOT NULL,
             origin_node TEXT NOT NULL,
             received_by TEXT NOT NULL,
@@ -173,7 +186,37 @@ def ensure_schema(conn):
             synced_at TEXT NOT NULL
         )"""
     )
-
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(order_receipts)")}
+    if "reply_id" not in columns:
+        # Preserve old receipts, which had ask_pkt_id as the PRIMARY KEY.
+        # A table rebuild is required to allow multiple receipts per ASK.
+        with conn:
+            conn.execute("ALTER TABLE order_receipts RENAME TO order_receipts_legacy")
+            conn.execute(
+                """CREATE TABLE order_receipts (
+                    reply_id TEXT PRIMARY KEY,
+                    offer_id TEXT,
+                    ask_pkt_id TEXT NOT NULL,
+                    order_id TEXT NOT NULL,
+                    origin_node TEXT NOT NULL,
+                    received_by TEXT NOT NULL,
+                    item_code TEXT NOT NULL,
+                    requested_qty INTEGER NOT NULL,
+                    received_qty INTEGER NOT NULL,
+                    received_at TEXT NOT NULL,
+                    synced_at TEXT NOT NULL
+                )"""
+            )
+            conn.execute(
+                """INSERT INTO order_receipts
+                (reply_id, offer_id, ask_pkt_id, order_id, origin_node, received_by,
+                 item_code, requested_qty, received_qty, received_at, synced_at)
+                SELECT 'legacy:' || ask_pkt_id, NULL, ask_pkt_id, order_id,
+                       origin_node, received_by, item_code, requested_qty,
+                       received_qty, received_at, synced_at
+                FROM order_receipts_legacy"""
+            )
+            conn.execute("DROP TABLE order_receipts_legacy")
     conn.commit()
 
 
@@ -332,15 +375,8 @@ def sync_one_order(conn, record):
 
 
 def sync_received_orders(r, conn):
-    # 現在の基地局IDをRedisから取得
-    local_node_id = r.get("lora:gateway:local_node_id")
-
-    if not local_node_id or not (
-        len(local_node_id) == 4 and local_node_id.isdigit()
-    ):
-        raise ValueError("基地局IDを取得できません")
-
-    # History remains in Redis.
+    # History remains in Redis. Re-reading is safe because order_id is unique.
+    # The list must be retained in Redis until at least one successful sync.
     records = r.lrange(REDIS_RECEIVED_ORDERS, 0, -1)
     added = 0
     for raw in reversed(records):  # oldest first
@@ -348,54 +384,10 @@ def sync_received_orders(r, conn):
         if not isinstance(record, dict):
             continue
         try:
-            # 発注データをSQLiteへ保存
+            # Keep each order's parent+item insert atomic even if one fails.
             with conn:
-                inserted = sync_one_order(conn, record)
-
-                if inserted:
-                    order_id = f"lora-{record['pkt_id']}"
-
-                    # 新規発注通知をSQLiteへ保存
-                    conn.execute(
-                        """
-                        INSERT INTO notifications
-                            (node_id, type, title, message)
-                        VALUES (?, ?, ?, ?)
-                        """,
-                        (
-                            local_node_id,
-                            "order",
-                            "新しい物資の発注",
-                            (
-                                f"拠点{record['origin_node']}から"
-                                f"物資{record['item_code']} "
-                                f"{record['requested_qty']}個の要請が届きました"
-                            ),
-                        ),
-                    )
-
-            if inserted:
-                added += 1
-
-                # SQLiteへの保存が完了した後にRedisへ通知
-                try:
-                    r.publish(
-                        "event:notification:new",
-                        json.dumps({
-                            "node_id": local_node_id,
-                            "type": "order",
-                            "order_id": order_id,
-                        }),
-                    )
-                    print(
-                        f"[NOTIFICATION] Published: {order_id}",
-                        flush=True,
-                    )
-                except redis.RedisError as exc:
-                    print(
-                        f"[NOTIFICATION-PUBLISH-ERR] {exc}",
-                        flush=True,
-                    )
+                if sync_one_order(conn, record):
+                    added += 1
         except sqlite3.Error as exc:
             print(
                 f"[LORA-ORDER-SYNC-ERR] pkt={record.get('pkt_id')} {exc}",
@@ -421,7 +413,13 @@ def sync_one_order_reply(conn, record):
         return False
     if not ask_pkt_id or not order_id or not item_code or not responder or qty < 0:
         return False
-    offer_id = "lora-reply-" + ask_pkt_id
+    reply_id = str(record.get("reply_id") or "")
+    reply_seq = str(record.get("reply_seq") or "")
+    if not reply_id or not reply_seq or not responder.isdecimal():
+        return False
+    if reply_id != f"{ask_pkt_id}:{_base36(int(responder))}:{reply_seq}":
+        return False
+    offer_id = "lora-reply-" + reply_id.replace(":", "~")
     if conn.execute("SELECT 1 FROM offers WHERE offer_id=?", (offer_id,)).fetchone():
         return False
     row = conn.execute(
@@ -456,10 +454,18 @@ def sync_one_order_reply(conn, record):
             "remaining_qty=MAX(remaining_qty-?,0) WHERE id=?",
             (qty, qty, row["id"]),
         )
+    # Receiving a P is merely an offer.  Only physical receipt/REPLY(C)
+    # contributes to fulfilled_qty.  Pending offers can exhaust remaining_qty
+    # without meaning that the goods have been received.
     summary = conn.execute(
-        "SELECT SUM(remaining_qty) FROM order_items WHERE order_id=?", (order_id,)
+        "SELECT SUM(requested_qty), SUM(fulfilled_qty) "
+        "FROM order_items WHERE order_id=?", (order_id,)
     ).fetchone()
-    status = "fulfilled" if summary[0] is not None and int(summary[0]) == 0 else "open"
+    status = (
+        "fulfilled"
+        if summary[0] is not None and int(summary[1] or 0) >= int(summary[0])
+        else "open"
+    )
     conn.execute(
         "UPDATE orders SET status=?, updated_at=? WHERE order_id=?",
         (status, now, order_id),
@@ -471,73 +477,18 @@ def sync_one_order_reply(conn, record):
 
 def sync_received_order_replies(r, conn):
     added = 0
-
-    local_node_id = r.get("lora:gateway:local_node_id")
-    if isinstance(local_node_id, bytes):
-        local_node_id = local_node_id.decode("utf-8")
-    local_node_id = str(local_node_id or "").strip()
-
     for raw in reversed(r.lrange(REDIS_RECEIVED_REPLIES, 0, -1)):
         record = json_loads_safe(raw)
         if not isinstance(record, dict):
             continue
-
         try:
-            inserted = False
-
-            # 回答と通知を同じトランザクションで保存
+            # Atomically insert offer and update the order quantities.
             with conn:
-                inserted = sync_one_order_reply(conn, record)
-
-                if inserted and local_node_id:
-                    conn.execute(
-                        """
-                        INSERT INTO notifications
-                            (node_id, type, title, message)
-                        VALUES (?, ?, ?, ?)
-                        """,
-                        (
-                            local_node_id,
-                            "status",
-                            "物資提供の回答が届きました",
-                            (
-                                f"拠点{record['responder_node']}から"
-                                f"物資{record['item_code']} "
-                                f"{record['accepted_qty']}個の提供回答が届きました"
-                            ),
-                        ),
-                    )
-
-            # 保存成功後にRedisへ通知
-            if inserted:
-                added += 1
-
-                if local_node_id:
-                    try:
-                        r.publish(
-                            "event:notification:new",
-                            json.dumps({
-                                "node_id": local_node_id,
-                                "type": "status",
-                                "order_id": record.get("order_id"),
-                            }),
-                        )
-                        print(
-                            f"[REPLY-NOTIFICATION] Published: {record.get('order_id')}",
-                            flush=True,
-                        )
-                    except redis.RedisError as exc:
-                        print(
-                            f"[REPLY-NOTIFICATION-ERR] {exc}",
-                            flush=True,
-                        )
-
+                if sync_one_order_reply(conn, record):
+                    added += 1
         except sqlite3.Error as exc:
-            print(
-                f"[LORA-REPLY-SYNC-ERR] ask={record.get('ask_pkt_id')} {exc}",
-                flush=True,
-            )
-
+            print(f"[LORA-REPLY-SYNC-ERR] ask={record.get('ask_pkt_id')} {exc}",
+                  flush=True)
     return added
 
 
@@ -548,34 +499,29 @@ def sync_received_order_replies(r, conn):
 def sync_one_order_receipt(conn, record):
     if not isinstance(record, dict) or record.get("source") != "LORA_ORDER_RECEIPT":
         return False
-
     ask_id = str(record.get("ask_pkt_id") or "")
+    reply_id = str(record.get("reply_id") or "")
     order_id = str(record.get("order_id") or "")
     origin = str(record.get("origin_node") or "")
     responder = str(record.get("received_by") or "")
     item_code = str(record.get("item_code") or "")
-
     try:
         requested = int(record["requested_qty"])
         received = int(record["received_qty"])
-        received_at = datetime.fromtimestamp(
-            float(record["received_at"]), timezone.utc
-        ).isoformat()
+        received_at = datetime.fromtimestamp(float(record["received_at"]), timezone.utc).isoformat()
     except (KeyError, ValueError, TypeError, OverflowError, OSError):
         return False
-
-    if (not all((ask_id, order_id, origin, responder, item_code))
+    if (not all((ask_id, reply_id, order_id, origin, responder, item_code))
             or "-" not in ask_id or ask_id.split("-", 1)[0] != origin
             or order_id != f"lora-{ask_id}" or not 0 < received <= requested):
         return False
-
-    # 同じASKについて受領記録は1つだけ
-    if conn.execute(
-        "SELECT 1 FROM order_receipts WHERE ask_pkt_id=?", (ask_id,)
-    ).fetchone():
+    # Exact identity of this responder's offer; prevent cross-reply receipts.
+    parts = reply_id.split(":")
+    if (len(parts) != 3 or parts[0] != ask_id
+            or not responder.isdecimal() or parts[1] != _base36(int(responder))):
         return False
-
-    # 元の発注内容を確認
+    if conn.execute("SELECT 1 FROM order_receipts WHERE reply_id=?", (reply_id,)).fetchone():
+        return False
     row = conn.execute(
         """SELECT o.requester_node, i.id, i.requested_qty,
                   i.accepted_qty, i.fulfilled_qty
@@ -583,52 +529,54 @@ def sync_one_order_receipt(conn, record):
            WHERE o.order_id=? AND i.item_code=?""",
         (order_id, item_code),
     ).fetchone()
-
     if (row is None or str(row["requester_node"]) != origin
             or int(row["requested_qty"]) != requested):
         return False
-
-    # 受注元がWebで回答した提供数量と照合
-    offered = conn.execute(
-        """SELECT COALESCE(SUM(oi.accepted_qty), 0)
-           FROM offers o JOIN offer_items oi ON o.offer_id=oi.offer_id
-           WHERE o.order_id=? AND o.responder_node=? AND oi.item_code=?""",
-        (order_id, responder, item_code),
-    ).fetchone()[0]
-
-    if (received != int(offered)
-            or int(row["fulfilled_qty"]) + received > int(row["accepted_qty"])):
-        print(f"[LORA-RECEIPT-SKIP] unmatched offer ask={ask_id}", flush=True)
+    # The local Web offer is linked by the reply_sent mapping written when sent.
+    # Use only its single accepted_qty; don't sum all earlier offers from this BASE.
+    # The responder stored the exact Web offer ID when it queued REPLY(P).
+    sent_offer_id = str(record.get("offer_id") or "")
+    if not sent_offer_id:
         return False
-
+    offered_row = conn.execute(
+        """SELECT oi.accepted_qty FROM offers o
+           JOIN offer_items oi ON o.offer_id=oi.offer_id
+           WHERE o.offer_id=? AND o.order_id=?
+             AND o.responder_node=? AND oi.item_code=?""",
+        (sent_offer_id, order_id, responder, item_code),
+    ).fetchone()
+    if (offered_row is None or int(offered_row[0]) != received
+            or int(row["fulfilled_qty"]) + received > int(row["accepted_qty"])):
+        print(f"[LORA-RECEIPT-SKIP] unmatched offer reply={reply_id}", flush=True)
+        return False
     now = utc_now_iso()
-
-    # 受領記録を保存
     conn.execute(
         """INSERT INTO order_receipts
-           (ask_pkt_id, order_id, origin_node, received_by, item_code,
+           (reply_id, offer_id, ask_pkt_id, order_id, origin_node, received_by, item_code,
             requested_qty, received_qty, received_at, synced_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-        (ask_id, order_id, origin, responder, item_code,
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (reply_id, sent_offer_id, ask_id, order_id, origin, responder, item_code,
          requested, received, received_at, now),
     )
-
-    # 実際に受領された数量を反映
     conn.execute(
         "UPDATE order_items SET fulfilled_qty=fulfilled_qty+? WHERE id=?",
         (received, row["id"]),
     )
-
+    totals = conn.execute(
+        "SELECT SUM(requested_qty), SUM(fulfilled_qty) "
+        "FROM order_items WHERE order_id=?", (order_id,)
+    ).fetchone()
+    status = (
+        "fulfilled" if totals[0] is not None
+        and int(totals[1] or 0) >= int(totals[0]) else "open"
+    )
     conn.execute(
-        "UPDATE orders SET updated_at=? WHERE order_id=?", (now, order_id)
+        "UPDATE orders SET status=?, updated_at=? WHERE order_id=?",
+        (status, now, order_id),
     )
-
-    print(
-        f"[LORA-RECEIPT-SYNC] ask={ask_id} "
-        f"item={item_code} qty={received}",
-        flush=True,
-    )
+    print(f"[LORA-RECEIPT-SYNC] reply={reply_id} item={item_code} qty={received} status={status}", flush=True)
     return True
+
 
 
 def sync_received_order_receipts(r, conn):
