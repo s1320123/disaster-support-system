@@ -1,118 +1,56 @@
+
 <!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>発注詳細</title>
+
   <link rel="stylesheet" href="/css/style.css">
-  <!-- Dark styling scoped to order details only; preserves Step 4 retry UI. -->
-  <style>
-    body.order-detail-dark {
-      color-scheme: dark;
-      background: #0f172a;
-      color: #e2e8f0;
-      min-height: 100vh;
-    }
-    .order-detail-dark header {
-      background: #111c31;
-      color: #f8fafc;
-      border-bottom: 1px solid #334155;
-    }
-    .order-detail-dark h1,
-    .order-detail-dark h2,
-    .order-detail-dark strong {
-      color: #f8fafc;
-    }
-    .order-detail-dark .card {
-      background: #172338;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      color: #e2e8f0;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
-    }
-    .order-detail-dark table {
-      color: #e2e8f0;
-      background: transparent;
-      border-color: #334155;
-    }
-    .order-detail-dark table th {
-      background: #24334a;
-      color: #f1f5f9;
-      border-color: #334155;
-    }
-    .order-detail-dark table td {
-      background: transparent;
-      color: #e2e8f0;
-      border-color: #334155;
-    }
-    .order-detail-dark table tr {
-      background: transparent;
-      border-color: #334155;
-    }
-    .order-detail-dark table tbody tr:nth-child(even) td {
-      background: rgba(255, 255, 255, 0.025);
-    }
-    .order-detail-dark nav a {
-      color: #c4dcff;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 8px;
-    }
-    .order-detail-dark nav a:hover {
-      background: #2a3b56;
-      color: #fff;
-    }
-    .order-detail-dark nav a.primary,
-    .order-detail-dark button {
-      background: #2563eb;
-      color: #fff;
-      border: 1px solid #3b82f6;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    .order-detail-dark button:hover,
-    .order-detail-dark nav a.primary:hover {
-      background: #1d4ed8;
-    }
-    .order-detail-dark input,
-    .order-detail-dark select,
-    .order-detail-dark textarea {
-      background: #1e293b;
-      color: #e2e8f0;
-      border: 1px solid #475569;
-    }
-    .order-detail-dark .status-fulfilled {
-      color: #6ee7b7;
-      font-weight: 700;
-    }
-    @media (max-width: 760px) {
-      .order-detail-dark .responsive-table td::before {
-        color: #94a3b8;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="/css/business-theme.css">
 </head>
 
-<body class="order-detail-dark">
+<body class="business-page">
+
   <header>
     <h1>発注詳細</h1>
   </header>
 
   <main>
+
     <nav>
       <a href="/mobile">モバイル画面</a>
       <a href="/">GPSマップ</a>
       <a href="/orders">発注一覧</a>
       <a href="/orders/new">新規発注</a>
-      <a class="primary" href="/requests/<%= order.order_id %>/reply">この発注に受注返信</a>
+      <a class="primary" href="/requests/<%= order.order_id %>/reply">
+        この発注に受注返信
+      </a>
     </nav>
+
+    <!-- =====================================
+         基本情報
+    ====================================== -->
 
     <div class="card">
       <h2>基本情報</h2>
+
       <table>
-        <tr><th>Order ID</th><td><%= order.order_id %></td></tr>
-        <tr><th>発注ノード</th><td><%= order.requester_node %></td></tr>
-        <tr><th>対象領域</th><td><%= order.target_area %></td></tr>
+        <tr>
+          <th>Order ID</th>
+          <td><%= order.order_id %></td>
+        </tr>
+
+        <tr>
+          <th>発注ノード</th>
+          <td><%= order.requester_node %></td>
+        </tr>
+
+        <tr>
+          <th>対象領域</th>
+          <td><%= order.target_area %></td>
+        </tr>
+
         <tr>
           <th>対象点</th>
           <td>
@@ -141,31 +79,62 @@
           <th>対象領域ラベル</th>
           <td><%= order.target_area_label || "-" %></td>
         </tr>
-        <tr><th>状態</th><td class="status-<%= order.status %>"><%= order.status %></td></tr>
-        <tr><th>備考</th><td><%= order.note %></td></tr>
+
+        <tr>
+          <th>状態</th>
+          <td class="status-<%= order.status %>">
+            <%= order.status %>
+          </td>
+        </tr>
+
+        <tr>
+          <th>備考</th>
+          <td><%= order.note %></td>
+        </tr>
+
         <tr>
           <th>作成日時</th>
-          <td><%= order.created_at
-            ? new Date(order.created_at).toLocaleString('ja-JP', {
-                timeZone: 'Asia/Tokyo',
-                year: 'numeric', month: '2-digit', day: '2-digit',
-                hour: '2-digit', minute: '2-digit'
-              }) : '-' %></td>
+          <td>
+            <%= order.created_at
+              ? new Date(order.created_at).toLocaleString('ja-JP', {
+                  timeZone: 'Asia/Tokyo',
+                  year: 'numeric',
+                  month: '2-digit',
+                  day: '2-digit',
+                  hour: '2-digit',
+                  minute: '2-digit'
+                })
+              : '-'
+            %>
+          </td>
         </tr>
+
         <tr>
           <th>更新日時</th>
-          <td><%= order.updated_at
-            ? new Date(order.updated_at).toLocaleString('ja-JP', {
-                timeZone: 'Asia/Tokyo',
-                year: 'numeric', month: '2-digit', day: '2-digit',
-                hour: '2-digit', minute: '2-digit'
-              }) : '-' %></td>
+          <td>
+            <%= order.updated_at
+              ? new Date(order.updated_at).toLocaleString('ja-JP', {
+                  timeZone: 'Asia/Tokyo',
+                  year: 'numeric',
+                  month: '2-digit',
+                  day: '2-digit',
+                  hour: '2-digit',
+                  minute: '2-digit'
+                })
+              : '-'
+            %>
+          </td>
         </tr>
       </table>
     </div>
 
+    <!-- =====================================
+         物資別充足状況
+    ====================================== -->
+
     <div class="card">
       <h2>物資別充足状況</h2>
+
       <table class="responsive-table">
         <thead>
           <tr>
@@ -177,24 +146,50 @@
             <th>単位</th>
           </tr>
         </thead>
+
         <tbody>
           <% items.forEach(i => { %>
+
             <tr>
-              <td data-label="カテゴリ"><%= i.category %></td>
-              <td data-label="品目"><%= i.item_name %></td>
-              <td data-label="必要数"><%= i.requested_qty %></td>
-              <td data-label="受け数"><%= i.accepted_qty %></td>
-              <td data-label="残数"><%= i.remaining_qty %></td>
-              <td data-label="単位"><%= i.unit %></td>
+              <td data-label="カテゴリ">
+                <%= i.category %>
+              </td>
+
+              <td data-label="品目">
+                <%= i.item_name %>
+              </td>
+
+              <td data-label="必要数">
+                <%= i.requested_qty %>
+              </td>
+
+              <td data-label="受け数">
+                <%= i.accepted_qty %>
+              </td>
+
+              <td data-label="残数">
+                <%= i.remaining_qty %>
+              </td>
+
+              <td data-label="単位">
+                <%= i.unit %>
+              </td>
             </tr>
+
           <% }) %>
         </tbody>
       </table>
     </div>
 
+    <!-- =====================================
+         受注返信一覧
+    ====================================== -->
+
     <div class="card">
       <h2>受注返信一覧</h2>
+
       <table class="responsive-table">
+
         <thead>
           <tr>
             <th>Offer ID</th>
@@ -205,43 +200,92 @@
             <th>再送</th>
           </tr>
         </thead>
+
         <tbody>
+
           <% if (offers.length === 0) { %>
-            <tr><td colspan="6">受注返信はありません</td></tr>
-          <% } %>
-          <% offers.forEach(o => { %>
             <tr>
-              <td data-label="Offer ID"><%= o.offer_id %></td>
-              <td data-label="応答ノード"><%= o.responder_node %></td>
-              <td data-label="状態"><%= o.status %></td>
-              <td data-label="備考"><%= o.note %></td>
-              <td data-label="作成日時"><%= o.created_at %></td>
-              <td data-label="再送">
-                <%
-                  const loraOrder = String(order.order_id).startsWith('lora-');
-                  const alreadyReceived = typeof receipts !== 'undefined' &&
-                    receipts.some(r => String(r.offer_id) === String(o.offer_id));
-                %>
-                <% if (loraOrder && !alreadyReceived) { %>
-                  <form method="POST"
-                    action="/requests/<%= encodeURIComponent(order.order_id) %>/offers/<%= encodeURIComponent(o.offer_id) %>/retry">
-                    <button type="submit">未受領のREPLYを再送</button>
-                  </form>
-                <% } else if (alreadyReceived) { %>
-                  受領済み
-                <% } else { %>
-                  -
-                <% } %>
+              <td colspan="6">
+                受注返信はありません
               </td>
             </tr>
+          <% } %>
+
+          <% offers.forEach(o => { %>
+
+            <tr>
+              <td data-label="Offer ID">
+                <%= o.offer_id %>
+              </td>
+
+              <td data-label="応答ノード">
+                <%= o.responder_node %>
+              </td>
+
+              <td data-label="状態">
+                <%= o.status %>
+              </td>
+
+              <td data-label="備考">
+                <%= o.note %>
+              </td>
+
+              <td data-label="作成日時">
+                <%= o.created_at %>
+              </td>
+
+              <td data-label="再送">
+
+                <%
+                  const loraOrder =
+                    String(order.order_id).startsWith('lora-');
+
+                  const alreadyReceived =
+                    typeof receipts !== 'undefined' &&
+                    receipts.some(
+                      r => String(r.offer_id) === String(o.offer_id)
+                    );
+                %>
+
+                <% if (loraOrder && !alreadyReceived) { %>
+
+                  <form
+                    method="POST"
+                    action="/requests/<%= encodeURIComponent(order.order_id) %>/offers/<%= encodeURIComponent(o.offer_id) %>/retry"
+                  >
+                    <button type="submit">
+                      未受領のREPLYを再送
+                    </button>
+                  </form>
+
+                <% } else if (alreadyReceived) { %>
+
+                  受領済み
+
+                <% } else { %>
+
+                  -
+
+                <% } %>
+
+              </td>
+            </tr>
+
           <% }) %>
+
         </tbody>
       </table>
     </div>
 
+    <!-- =====================================
+         受注返信内訳
+    ====================================== -->
+
     <div class="card">
       <h2>受注返信内訳</h2>
+
       <table class="responsive-table">
+
         <thead>
           <tr>
             <th>Offer ID</th>
@@ -253,21 +297,47 @@
             <th>受領確認</th>
           </tr>
         </thead>
+
         <tbody>
+
           <% offerItems.forEach(i => { %>
+
             <tr>
-              <td data-label="Offer ID"><%= i.offer_id %></td>
-              <td data-label="応答ノード"><%= i.responder_node %></td>
-              <td data-label="品目"><%= i.item_name %></td>
-              <td data-label="提供可能数"><%= i.offered_qty %></td>
-              <td data-label="受け入れ数"><%= i.accepted_qty %></td>
-              <td data-label="単位"><%= i.unit %></td>
+
+              <td data-label="Offer ID">
+                <%= i.offer_id %>
+              </td>
+
+              <td data-label="応答ノード">
+                <%= i.responder_node %>
+              </td>
+
+              <td data-label="品目">
+                <%= i.item_name %>
+              </td>
+
+              <td data-label="提供可能数">
+                <%= i.offered_qty %>
+              </td>
+
+              <td data-label="受け入れ数">
+                <%= i.accepted_qty %>
+              </td>
+
+              <td data-label="単位">
+                <%= i.unit %>
+              </td>
 
               <!-- REPLY(C) 受領確認 -->
+
               <td data-label="受領確認">
+
                 <%
-                  const isLoraReply = String(i.offer_id).startsWith("lora-reply-");
-                  const hasQuantity = Number(i.accepted_qty) > 0;
+                  const isLoraReply =
+                    String(i.offer_id).startsWith("lora-reply-");
+
+                  const hasQuantity =
+                    Number(i.accepted_qty) > 0;
 
                   // 発注側：REPLY(C)の送信キュー登録状態
                   const isReceiptQueued =
@@ -297,11 +367,23 @@
 
                   <% if (isReceiptQueued) { %>
 
-                    <strong>受領済み・C送信登録済み</strong>
-                    <form method="POST"
-                      action="/orders/<%= encodeURIComponent(order.order_id) %>/receipt/retry">
-                      <input type="hidden" name="offer_id" value="<%= i.offer_id %>">
-                      <button type="submit">受領確認Cを再送</button>
+                    <strong>
+                      受領済み・C送信登録済み
+                    </strong>
+
+                    <form
+                      method="POST"
+                      action="/orders/<%= encodeURIComponent(order.order_id) %>/receipt/retry"
+                    >
+                      <input
+                        type="hidden"
+                        name="offer_id"
+                        value="<%= i.offer_id %>"
+                      >
+
+                      <button type="submit">
+                        受領確認Cを再送
+                      </button>
                     </form>
 
                   <% } else { %>
@@ -311,12 +393,17 @@
                       action="/orders/<%= encodeURIComponent(order.order_id) %>/receipt"
                       onsubmit="return confirm('物資を実際に受け取りましたか？');"
                     >
+
                       <input
                         type="hidden"
                         name="offer_id"
                         value="<%= i.offer_id %>"
                       >
-                      <button type="submit">受け取り完了を通知</button>
+
+                      <button type="submit">
+                        受け取り完了を通知
+                      </button>
+
                     </form>
 
                   <% } %>
@@ -326,50 +413,95 @@
                   -
 
                 <% } %>
+
               </td>
+
             </tr>
+
           <% }) %>
+
         </tbody>
       </table>
     </div>
 
-    <!-- REPLY(C) 受領記録：基地局B側 -->
+    <!-- =====================================
+         REPLY(C) 受領記録：基地局B側
+    ====================================== -->
+
     <% if (String(order.order_id).startsWith("lora-")) { %>
-    <div class="card">
-      <h2>物資受領状況</h2>
-      <table class="responsive-table">
-        <thead>
-          <tr>
-            <th>ASK ID</th>
-            <th>品目</th>
-            <th>受領数量</th>
-            <th>発注元</th>
-            <th>状態</th>
-            <th>受領日時</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% if (typeof receipts === "undefined" || receipts.length === 0) { %>
+
+      <div class="card">
+        <h2>物資受領状況</h2>
+
+        <table class="responsive-table">
+
+          <thead>
             <tr>
-              <td colspan="6">受領通知はありません</td>
+              <th>ASK ID</th>
+              <th>品目</th>
+              <th>受領数量</th>
+              <th>発注元</th>
+              <th>状態</th>
+              <th>受領日時</th>
             </tr>
-          <% } else { %>
-            <% receipts.forEach(r => { %>
+          </thead>
+
+          <tbody>
+
+            <% if (
+              typeof receipts === "undefined" ||
+              receipts.length === 0
+            ) { %>
+
               <tr>
-                <td data-label="ASK ID"><%= r.ask_pkt_id %></td>
-                <td data-label="品目"><%= r.item_code %></td>
-                <td data-label="受領数量"><%= r.received_qty %></td>
-                <td data-label="発注元"><%= r.origin_node %></td>
-                <td data-label="状態"><strong>受領完了</strong></td>
-                <td data-label="受領日時"><%= r.received_at %></td>
+                <td colspan="6">
+                  受領通知はありません
+                </td>
               </tr>
-            <% }); %>
-          <% } %>
-        </tbody>
-      </table>
-    </div>
+
+            <% } else { %>
+
+              <% receipts.forEach(r => { %>
+
+                <tr>
+
+                  <td data-label="ASK ID">
+                    <%= r.ask_pkt_id %>
+                  </td>
+
+                  <td data-label="品目">
+                    <%= r.item_code %>
+                  </td>
+
+                  <td data-label="受領数量">
+                    <%= r.received_qty %>
+                  </td>
+
+                  <td data-label="発注元">
+                    <%= r.origin_node %>
+                  </td>
+
+                  <td data-label="状態">
+                    <strong>受領完了</strong>
+                  </td>
+
+                  <td data-label="受領日時">
+                    <%= r.received_at %>
+                  </td>
+
+                </tr>
+
+              <% }); %>
+
+            <% } %>
+
+          </tbody>
+        </table>
+      </div>
+
     <% } %>
 
   </main>
+
 </body>
 </html>
