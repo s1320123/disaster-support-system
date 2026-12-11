@@ -1,92 +1,163 @@
-/* Business pages only: visual styling inspired by disaster-support-system. */
+
+/* =========================================
+   Disaster Support System - Orange Theme
+   発注・受注・メッセージ画面 共通CSS
+========================================= */
 
 body.business-page {
-  --bg: #0b1220;
-  --card: #172338;
-  --text: #eaf2ff;
-  --muted: #94a3b8;
-  --border: #293a55;
-  --primary: #12253f;
-  --primary-light: #1e4064;
-  --accent: #22d3ee;
-  --warning: #f59e0b;
-  --ok: #34d399;
-  --bad: #f87171;
-  background: #0b1220;
-  color: #eaf2ff;
+  --bg: #FFFAF3;
+  --card: #FFFFFF;
+  --text: #44352B;
+  --muted: #806E60;
+  --border: #EEDFCC;
+  --primary: #F59A42;
+  --primary-light: #FFB86F;
+  --accent: #C65D12;
+  --warning: #966000;
+  --ok: #218653;
+  --bad: #C93636;
+
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", "Noto Sans JP", sans-serif;
+  font-size: 15px;
   line-height: 1.6;
   min-height: 100vh;
+  margin: 0;
 }
 
+/* =========================================
+   ヘッダー
+========================================= */
+
 .business-page > header {
-  background: #0c1628;
-  border-bottom: 1px solid #20314e;
+  background: var(--primary);
+  color: var(--text);
+  border-bottom: 1px solid #E58A33;
   padding: 20px 24px;
 }
 
 .business-page > header h1 {
   max-width: 1280px;
   margin: 0 auto;
-  font-size: 1.5rem;
+  font-size: 24px;
+  font-weight: 700;
   letter-spacing: .02em;
 }
+
+/* =========================================
+   メインコンテンツ
+========================================= */
 
 .business-page main {
   max-width: 1280px;
   padding: 28px 24px 60px;
+  margin: 0 auto;
 }
+
+.business-page h2,
+.business-page h3 {
+  color: var(--text);
+}
+
+.business-page a {
+  color: var(--accent);
+}
+
+/* =========================================
+   ナビゲーション
+========================================= */
 
 .business-page nav {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   margin: 0 0 28px;
+  padding: 12px;
+  background: #FFF0DC;
+  border: 1px solid var(--border);
+  border-radius: 16px;
 }
 
 .business-page nav a,
 .business-page nav a.primary {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
   margin: 0;
-  padding: 10px 16px;
-  border-radius: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
   text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background .2s ease,
+    border-color .2s ease;
 }
 
 .business-page nav a {
-  background: #22334e;
-  color: #eaf2ff;
+  background: #FFFFFF;
+  color: var(--text);
+  border: 1px solid #EEDFCC;
 }
 
-.business-page nav a.primary {
-  background: #22d3ee;
-  color: #0b1220;
+.business-page nav a.primary,
+.business-page nav a.active,
+.business-page nav a[aria-current="page"] {
+  background: var(--primary);
+  color: #382617;
+  border-color: var(--primary);
   font-weight: 700;
 }
 
-.business-page nav a:hover,
-.business-page a.button-link:hover {
-  opacity: .85;
+.business-page nav a:hover {
+  background: #FFE0BD;
+  border-color: #EDB982;
+  opacity: 1;
 }
 
+/* =========================================
+   カード
+========================================= */
+
 .business-page .card {
-  background: #172338;
-  border: 1px solid #293a55;
-  border-radius: 12px;
-  padding: 22px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
   margin-bottom: 20px;
-  box-shadow: 0 6px 24px rgba(0,0,0,.12);
+  min-width: 0;
+  box-shadow: 0 3px 12px rgba(107, 69, 30, .05);
 }
 
 .business-page .card h2,
 .business-page .card h3 {
-  color: #eaf2ff;
+  color: var(--text);
   margin-top: 0;
 }
 
 .business-page .card h2 {
-  font-size: 1.15rem;
-  margin-bottom: 18px;
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
 }
+
+.business-page .card h3 {
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.business-page .grid {
+  gap: 18px;
+}
+
+/* =========================================
+   テーブル
+========================================= */
 
 .business-page table {
   width: 100%;
@@ -96,108 +167,287 @@ body.business-page {
 
 .business-page th,
 .business-page td {
-  padding: 12px 14px;
+  padding: 14px 16px;
   border: none;
-  border-bottom: 1px solid #293a55;
+  border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
   overflow-wrap: anywhere;
 }
 
 .business-page th {
-  background: #22334e;
-  color: #cbd5e1;
-  font-size: .85rem;
-  font-weight: 600;
+  background: #FFF0DC;
+  color: #765132;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .business-page td {
   background: transparent;
-  font-size: .92rem;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.business-page tbody tr:nth-child(even) {
+  background: #FFFCF8;
 }
 
 .business-page tbody tr:hover {
-  background: #1c2c45;
+  background: #FFF3E5;
+}
+
+.business-page tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .business-page td a {
-  color: #67e8f9;
+  color: var(--accent);
   font-weight: 600;
+  text-decoration: none;
 }
 
-/* 入力欄 */
+.business-page td a:hover {
+  text-decoration: underline;
+}
+
+/* =========================================
+   入力フォーム
+========================================= */
+
+.business-page .form-section {
+  margin-bottom: 24px;
+}
+
+.business-page label {
+  color: var(--text);
+  font-weight: 600;
+}
 
 .business-page input[type="text"],
 .business-page input[type="number"],
 .business-page input[type="date"],
+.business-page input[type="time"],
+.business-page input[type="email"],
 .business-page textarea,
 .business-page select {
-  background: #0f1c30;
-  color: #eaf2ff;
-  border: 1px solid #344763;
-  border-radius: 8px;
-  padding: 12px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 6px;
+  padding: 12px 14px;
+  background: #FFFFFF;
+  color: var(--text);
+  border: 1px solid #DFCDB9;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 15px;
+  transition:
+    border-color .2s ease,
+    box-shadow .2s ease;
 }
+
+.business-page input::placeholder,
+.business-page textarea::placeholder {
+  color: #998779;
+}
+
+.business-page textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.business-page input:focus,
+.business-page textarea:focus,
+.business-page select:focus {
+  border-color: #C65D12;
+  box-shadow: 0 0 0 3px rgba(245, 154, 66, .16);
+}
+
+.business-page input[type="checkbox"],
+.business-page input[type="radio"],
+.business-page input[type="range"] {
+  accent-color: var(--accent);
+}
+
+.business-page input[readonly],
+.business-page textarea[readonly] {
+  background: #F7F1E9;
+}
+
+.business-page input:disabled,
+.business-page textarea:disabled,
+.business-page select:disabled {
+  background: #F1EAE1;
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+/* キーボード操作 */
 
 .business-page input:focus-visible,
 .business-page textarea:focus-visible,
 .business-page select:focus-visible,
 .business-page button:focus-visible,
-.business-page a:focus-visible {
-  outline: 2px solid #22d3ee;
-  outline-offset: 2px;
+.business-page a:focus-visible,
+.business-page summary:focus-visible {
+  outline: 3px solid #995019;
+  outline-offset: 3px;
 }
 
-.business-page label {
-  color: #cbd5e1;
-  font-weight: 500;
-}
-
-/* ボタン */
+/* =========================================
+   ボタン
+========================================= */
 
 .business-page button,
 .business-page input[type="submit"] {
-  background: #22d3ee;
-  color: #0b1220;
+  background: var(--primary);
+  color: #382617;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  min-height: 48px;
+  padding: 13px 20px;
+  font-family: inherit;
+  font-size: 15px;
   font-weight: 700;
-  border-radius: 9px;
+  cursor: pointer;
+  transition:
+    background .2s ease,
+    box-shadow .2s ease;
 }
 
 .business-page button:hover,
 .business-page input[type="submit"]:hover {
-  background: #67e8f9;
+  background: var(--primary-light);
+  box-shadow: 0 3px 10px rgba(198, 93, 18, .12);
 }
 
-/* 補足テキスト・状態 */
+.business-page button:active,
+.business-page input[type="submit"]:active {
+  background: #EF8D30;
+}
+
+.business-page button:disabled,
+.business-page input[type="submit"]:disabled {
+  background: #E9E2D9;
+  color: #82766B;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* リンク型ボタン */
+
+.business-page a.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  background: #FFF0DC;
+  color: var(--text);
+  border: 1px solid #EBCBA8;
+  border-radius: 10px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.business-page a.button-link.primary {
+  background: var(--primary);
+  color: #382617;
+  border-color: var(--primary);
+}
+
+.business-page a.button-link:hover {
+  background: #FFE0BD;
+  opacity: 1;
+}
+
+/* =========================================
+   補足テキスト・ステータス
+========================================= */
 
 .business-page .small,
 .business-page .muted {
-  color: #94a3b8;
+  color: var(--muted);
+  font-size: 13px;
 }
 
-.business-page .status-open {
-  color: #fbbf24;
+.business-page .status-open,
+.business-page .warn {
+  color: var(--warning);
+  font-weight: 700;
 }
 
-.business-page .status-fulfilled {
-  color: #34d399;
+.business-page .status-fulfilled,
+.business-page .ok {
+  color: var(--ok);
+  font-weight: 700;
 }
 
 .business-page .bad {
-  color: #f87171;
+  color: var(--bad);
+  font-weight: 700;
 }
 
-/* 物資カード */
+.business-page .summary-number {
+  color: var(--text);
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================
+   物資カード
+========================================= */
 
 .business-page .item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 16px;
 }
 
-.business-page .item-title {
-  color: #eaf2ff;
+.business-page .item-grid > .card {
+  background: #FFFCF8;
+  padding: 18px;
+  margin-bottom: 0;
+  border-radius: 14px;
+  transition:
+    border-color .2s ease,
+    box-shadow .2s ease;
 }
 
-/* BST-ID詳細情報 */
+.business-page .item-grid > .card:hover {
+  border-color: #E8AD73;
+  box-shadow: 0 4px 12px rgba(107, 69, 30, .08);
+}
+
+.business-page .item-title {
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+/* =========================================
+   物資カテゴリー
+========================================= */
+
+.business-page .supply-category {
+  margin: 28px 0 34px;
+}
+
+.business-page .supply-category h3 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  padding: 9px 14px;
+  background: #FFF0DC;
+  border-left: 4px solid var(--primary);
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 18px;
+}
+
+/* =========================================
+   BST-ID 詳細情報
+========================================= */
 
 .business-page .tile-details {
   margin-top: 20px;
@@ -206,38 +456,35 @@ body.business-page {
 .business-page .tile-details summary {
   cursor: pointer;
   padding: 14px 18px;
-  background: #22334e;
-  border: 1px solid #293a55;
-  border-radius: 9px;
-  color: #67e8f9;
+  background: #FFF0DC;
+  border: 1px solid #EBCBA8;
+  border-radius: 10px;
+  color: #79502A;
   font-weight: 600;
+}
+
+.business-page .tile-details summary:hover {
+  background: #FFE0BD;
 }
 
 .business-page .tile-details[open] summary {
   margin-bottom: 16px;
 }
 
-/* 物資カテゴリー */
-
-.business-page .supply-category {
-  margin: 28px 0 34px;
+.business-page .tile-info-table td:first-child {
+  color: var(--muted);
 }
 
-.business-page .supply-category h3 {
-  font-size: 1.05rem;
-  color: #67e8f9;
-  padding-left: 12px;
-  border-left: 3px solid #22d3ee;
-}
-
-/* 一覧テーブルの横スクロール */
+/* =========================================
+   発注一覧・横スクロール
+========================================= */
 
 .business-page .orders-table-scroll {
   width: 100%;
   overflow-x: auto;
-  border-radius: 10px;
-  background: #172338;
-  border: 1px solid #293a55;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
 }
 
 .business-page .orders-table-scroll table {
@@ -253,51 +500,82 @@ body.business-page {
 /* 受注返信リンク */
 
 .business-page a[href^="/requests/"][href$="/reply"] {
-  color: #67e8f9;
-  font-weight: 600;
+  display: inline-block;
+  background: #FFF0DC;
+  color: #8E481A;
+  border: 1px solid #EBCBA8;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-weight: 700;
+  text-decoration: none;
 }
 
-/* ログ等の表示 */
+.business-page a[href^="/requests/"][href$="/reply"]:hover {
+  background: #FFE0BD;
+}
+
+/* =========================================
+   ログ・詳細データ
+========================================= */
 
 .business-page pre {
-  background: #0f1c30;
-  color: #a5f3fc;
-  border: 1px solid #293a55;
-  border-radius: 8px;
-  padding: 14px;
+  background: #FFF7EC;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
   overflow-x: auto;
+  font-size: 13px;
 }
 
-/* Leaflet地図の表示 */
+/* =========================================
+   Leaflet 地図
+========================================= */
 
 .business-page .leaflet-container {
-  color: #222;
+  color: #44352B;
+  background: #EEF0E7;
+  border-radius: 12px;
 }
 
 .business-page .leaflet-popup-content-wrapper,
 .business-page .leaflet-popup-tip {
-  background: #fff;
-  color: #222;
+  background: #FFFFFF;
+  color: var(--text);
 }
 
-/* BST-IDタイル情報 */
-
-.business-page .tile-info-table td:first-child {
-  color: #94a3b8;
+.business-page .leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  box-shadow: 0 3px 15px rgba(68, 53, 43, .15);
 }
 
-.business-page #target-map {
-  border-color: #344763;
+.business-page .leaflet-bar {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
 }
 
-/* =====================================
+.business-page .leaflet-bar a {
+  color: var(--text);
+}
+
+.business-page #target-map,
+.business-page #map {
+  border-color: var(--border);
+  border-radius: 12px;
+}
+
+/* =========================================
    スマートフォン対応
-===================================== */
+========================================= */
 
 @media (max-width: 700px) {
 
   .business-page > header {
     padding: 16px;
+  }
+
+  .business-page > header h1 {
+    font-size: 20px;
   }
 
   .business-page main {
@@ -308,34 +586,67 @@ body.business-page {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+    padding: 10px;
+    margin-bottom: 20px;
+    border-radius: 12px;
   }
 
   .business-page nav a,
   .business-page nav a.primary {
     width: 100%;
+    min-height: 44px;
     text-align: center;
     padding: 10px 8px;
-    font-size: .85rem;
+    font-size: 13px;
   }
 
   .business-page .card {
     padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+  }
+
+  .business-page .card h2 {
+    font-size: 17px;
+  }
+
+  .business-page .item-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .business-page .item-grid > .card {
+    padding: 12px;
+  }
+
+  .business-page .item-title {
+    font-size: 14px;
+  }
+
+  .business-page input[type="text"],
+  .business-page input[type="number"],
+  .business-page input[type="date"],
+  .business-page textarea,
+  .business-page select {
+    font-size: 16px;
   }
 
   .business-page table.responsive-table tr {
-    background: #172338;
-    border-color: #293a55;
+    background: #FFFFFF;
+    border-color: var(--border);
+    border-radius: 10px;
   }
 
   .business-page table.responsive-table td {
-    border-bottom: 1px solid #293a55;
+    border-bottom: 1px solid var(--border);
   }
 
   .business-page table.responsive-table td::before {
-    color: #94a3b8;
+    color: var(--muted);
+    font-size: 12px;
   }
 
-  /* 一覧テーブルはスマートフォンでも横スクロール表示 */
+  /* 発注一覧はスマートフォンでも横スクロール */
 
   .business-page .orders-table-scroll table.responsive-table {
     display: table;
@@ -360,5 +671,19 @@ body.business-page {
 
   .business-page .orders-table-scroll table.responsive-table td::before {
     content: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .business-page .item-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 動きを減らす設定への対応 */
+
+@media (prefers-reduced-motion: reduce) {
+  .business-page * {
+    transition: none;
   }
 }
