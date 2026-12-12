@@ -25,7 +25,7 @@
 
         <thead>
           <tr>
-            <th>Order ID</th>
+            <th>発注ID</th>
             <th>発注ノード</th>
             <th>対象領域</th>
             <th>対象点</th>
@@ -42,7 +42,7 @@
 
             <tr>
 
-              <td data-label="Order ID">
+              <td data-label="発注ID">
                 <%= o.order_id %>
               </td>
 
@@ -68,8 +68,8 @@
               <td data-label="範囲">
                 <% if (o.target_size_m) { %>
 
-                  Lv.<%= o.target_level %> /
-                  <%= o.target_size_m %> m square
+                  レベル<%= o.target_level %> /
+                  <%= o.target_size_m %> m四方
 
                 <% } else { %>
                   -

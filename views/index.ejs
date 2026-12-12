@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>LoRa Gateway GPS Dashboard</title>
+  <title>災害支援GPSダッシュボード</title>
 
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/dashboard-theme.css">
@@ -50,22 +50,22 @@
 
     <div class="card" id="map-panel">
       <div class="map-toolbar">
-        <span>GPS Map</span>
+        <span>GPSマップ</span>
         <button type="button" id="map-fullscreen-btn">⛶ 全画面</button>
       </div>
       <div id="map"></div>
       <div class="map-legend" aria-label="地図の凡例">
 
         <span>
-          <i class="map-legend-emoji">🏠</i> BASE
+          <i class="map-legend-emoji">🏠</i> 通信拠点
         </span>
 
         <span>
-          <i class="map-legend-emoji">🚌</i> MOBILE
+          <i class="map-legend-emoji">🚌</i> 移動端末
         </span>
 
         <span>
-          <i class="map-legend-emoji">📡</i> RELAY
+          <i class="map-legend-emoji">📡</i> 中継端末
         </span>
 
         <span>
@@ -82,45 +82,45 @@
 
 
     <section class="status-cards" aria-label="通信状態の概要">
-          <div class="status-card"><div class="status-card-label">GPS測位状態</div><div class="status-card-value" id="summary-gps">-</div><div class="status-card-footer">GPS STATUS</div></div>
-          <div class="status-card"><div class="status-card-label">接続ノード数</div><div class="status-card-value" id="summary-nodes">-</div><div class="status-card-footer">LoRa NODES</div></div>
-          <div class="status-card"><div class="status-card-label">送信キュー</div><div class="status-card-value" id="summary-tx">-</div><div class="status-card-footer">TX QUEUE</div></div>
-          <div class="status-card"><div class="status-card-label">受信キュー</div><div class="status-card-value" id="summary-rx">-</div><div class="status-card-footer">RX QUEUE</div></div>
+          <div class="status-card"><div class="status-card-label">GPS測位状態</div><div class="status-card-value" id="summary-gps">-</div><div class="status-card-footer">GPS測位状況</div></div>
+          <div class="status-card"><div class="status-card-label">接続ノード数</div><div class="status-card-value" id="summary-nodes">-</div><div class="status-card-footer">LoRa接続端末</div></div>
+          <div class="status-card"><div class="status-card-label">送信キュー</div><div class="status-card-value" id="summary-tx">-</div><div class="status-card-footer">送信待ち</div></div>
+          <div class="status-card"><div class="status-card-label">受信キュー</div><div class="status-card-value" id="summary-rx">-</div><div class="status-card-footer">受信待ち</div></div>
         </section>
 
     <div class="grid">
 
       <div class="card">
-        <h3>Position</h3>
+        <h3>位置情報</h3>
 
         <table>
           <tr>
-            <td>Latitude</td>
+            <td>緯度</td>
             <td id="lat">-</td>
           </tr>
 
           <tr>
-            <td>Longitude</td>
+            <td>経度</td>
             <td id="lon">-</td>
           </tr>
 
           <tr>
-            <td>Altitude</td>
+            <td>高度</td>
             <td id="alt">-</td>
           </tr>
 
           <tr>
-            <td>Fix</td>
+            <td>測位状態</td>
             <td id="fix_status">-</td>
           </tr>
 
           <tr>
-            <td>GPS Time</td>
+            <td>GPS時刻</td>
             <td id="gps_time">-</td>
           </tr>
 
           <tr>
-            <td>Updated</td>
+            <td>最終更新</td>
             <td id="updated_at">-</td>
           </tr>
         </table>
@@ -129,36 +129,36 @@
 
 
       <div class="card">
-        <h3>Satellite / DOP</h3>
+        <h3>衛星・測位精度</h3>
 
         <table>
           <tr>
-            <td>Satellites Seen</td>
+            <td>検出衛星数</td>
             <td id="satellites_seen">-</td>
           </tr>
 
           <tr>
-            <td>Satellites Used</td>
+            <td>使用衛星数</td>
             <td id="satellites_used">-</td>
           </tr>
 
           <tr>
-            <td>HDOP</td>
+            <td>水平精度（HDOP）</td>
             <td id="hdop">-</td>
           </tr>
 
           <tr>
-            <td>PDOP</td>
+            <td>位置精度（PDOP）</td>
             <td id="pdop">-</td>
           </tr>
 
           <tr>
-            <td>TDOP</td>
+            <td>時刻精度（TDOP）</td>
             <td id="tdop">-</td>
           </tr>
 
           <tr>
-            <td>GDOP</td>
+            <td>総合精度（GDOP）</td>
             <td id="gdop">-</td>
           </tr>
         </table>
@@ -167,21 +167,21 @@
 
 
       <div class="card">
-        <h3>Time Sync</h3>
+        <h3>時刻同期</h3>
 
         <table>
           <tr>
-            <td>Time Offset</td>
+            <td>時刻のずれ</td>
             <td id="time_offset">-</td>
           </tr>
 
           <tr>
-            <td>Chrony</td>
+            <td>時刻同期状態</td>
             <td id="chrony_status">-</td>
           </tr>
 
           <tr>
-            <td>Server Time</td>
+            <td>サーバー時刻</td>
             <td id="server_time">-</td>
           </tr>
         </table>
@@ -190,16 +190,16 @@
 
 
       <div class="card">
-        <h3>LoRa Queue</h3>
+        <h3>LoRa通信キュー</h3>
 
         <table>
           <tr>
-            <td>TX Queue</td>
+            <td>送信待ち</td>
             <td id="queue_tx">-</td>
           </tr>
 
           <tr>
-            <td>RX Queue</td>
+            <td>受信待ち</td>
             <td id="queue_rx">-</td>
           </tr>
         </table>
@@ -210,7 +210,7 @@
 
 
     <div class="card">
-      <h3>Raw GPS State</h3>
+      <h3>GPS詳細データ</h3>
 
       <pre id="raw_gps">-</pre>
     </div>
@@ -261,17 +261,17 @@ function createNodePopup(type, rows) {
   const themes = {
     base: {
       emoji: "🏠",
-      title: "BASE",
+      title: "通信拠点",
       className: "popup-base"
     },
     mobile: {
       emoji: "🚌",
-      title: "MOBILE",
+      title: "移動端末",
       className: "popup-mobile"
     },
     relay: {
       emoji: "📡",
-      title: "RELAY",
+      title: "中継端末",
       className: "popup-relay"
     },
     detection: {
@@ -281,7 +281,7 @@ function createNodePopup(type, rows) {
     },
     unknown: {
       emoji: "❔",
-      title: "UNKNOWN",
+      title: "未分類",
       className: "popup-unknown"
     }
   };
@@ -411,11 +411,11 @@ const unknownNodeIcon = createEmojiIcon("❔");
             ? new Date(timestamp * 1000).toLocaleString("ja-JP") : "-";
           dot.bindPopup(
             createNodePopup("detection", [
-              ["Node", detection.node_id],
-              ["Event", id],
+              ["ノードID", detection.node_id],
+              ["イベントID", id],
               ["受信日時", receivedAt],
-              ["Lat", lat.toFixed(7)],
-              ["Lon", lon.toFixed(7)]
+              ["緯度", lat.toFixed(7)],
+              ["経度", lon.toFixed(7)]
             ]),
             {
               className: "node-info-popup"
@@ -485,6 +485,16 @@ const unknownNodeIcon = createEmojiIcon("❔");
 
     }
 
+
+
+    function formatFix(fix) {
+      const labels = {
+        "3D": "3次元測位",
+        "2D": "2次元測位",
+        "FIX": "測位済み"
+      };
+      return labels[fix] || fmt(fix);
+    }
 
     function classifyFix(fix) {
 
@@ -684,10 +694,10 @@ const unknownNodeIcon = createEmojiIcon("❔");
 
           nodeMarkers[nodeId].bindPopup(
             createNodePopup(nodeType, [
-              ["Node", nodeId],
-              ["Type", nodeType.toUpperCase()],
-              ["Lat", lat.toFixed(7)],
-              ["Lon", lon.toFixed(7)]
+              ["ノードID", nodeId],
+              ["端末の種類", ({base: "通信拠点", mobile: "移動端末", relay: "中継端末", unknown: "未分類"})[nodeType]],
+              ["緯度", lat.toFixed(7)],
+              ["経度", lon.toFixed(7)]
             ]),
             {
               className: "node-info-popup"
@@ -769,9 +779,9 @@ const unknownNodeIcon = createEmojiIcon("❔");
           ]);
           marker.bindPopup(
             createNodePopup("base", [
-              ["Lat", lat.toFixed(7)],
-              ["Lon", lon.toFixed(7)],
-              ["Alt", fmt(gps.alt, 2, " m")]
+              ["緯度", lat.toFixed(7)],
+              ["経度", lon.toFixed(7)],
+              ["高度", fmt(gps.alt, 2, " m")]
             ]),
             {
               className: "node-info-popup"
@@ -831,10 +841,7 @@ const unknownNodeIcon = createEmojiIcon("❔");
 
         setText(
           "fix_status",
-          fmt(
-            gps.fix_status ||
-            gps.mode
-          )
+          formatFix(gps.fix_status || gps.mode)
         );
 
 
@@ -935,7 +942,7 @@ const unknownNodeIcon = createEmojiIcon("❔");
         setText(
           "chrony_status",
           timeSync.tracking
-            ? "available"
+            ? "情報取得済み"
             : "-"
         );
 
@@ -967,7 +974,7 @@ const unknownNodeIcon = createEmojiIcon("❔");
           )
         );
 
-        setText("summary-gps", fmt(gps.fix_status || gps.mode));
+        setText("summary-gps", formatFix(gps.fix_status || gps.mode));
         setText("summary-tx", fmt(queue.lora_tx));
         setText("summary-rx", fmt(queue.lora_rx));
 

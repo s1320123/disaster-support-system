@@ -36,7 +36,7 @@
 
       <table>
         <tr>
-          <th>Order ID</th>
+          <th>発注ID</th>
           <td><%= order.order_id %></td>
         </tr>
 
@@ -66,8 +66,8 @@
           <th>対象範囲</th>
           <td>
             <% if (order.target_size_m) { %>
-              Level <%= order.target_level %> /
-              <%= order.target_size_m %> m square
+              レベル <%= order.target_level %> /
+              <%= order.target_size_m %> m四方
             <% } else { %>
               -
             <% } %>
@@ -82,7 +82,7 @@
         <tr>
           <th>状態</th>
           <td class="status-<%= order.status %>">
-            <%= order.status %>
+            <%= order.status === 'open' ? '対応待ち' : order.status === 'fulfilled' ? '充足済み' : order.status %>
           </td>
         </tr>
 
@@ -222,7 +222,7 @@
 
         <thead>
           <tr>
-            <th>Offer ID</th>
+            <th>返信ID</th>
             <th>応答ノード</th>
             <th>状態</th>
             <th>備考</th>
@@ -244,7 +244,7 @@
           <% offers.forEach(o => { %>
 
             <tr>
-              <td data-label="Offer ID">
+              <td data-label="返信ID">
                 <%= o.offer_id %>
               </td>
 
@@ -284,7 +284,7 @@
                     action="/requests/<%= encodeURIComponent(order.order_id) %>/offers/<%= encodeURIComponent(o.offer_id) %>/retry"
                   >
                     <button type="submit">
-                      未受領のREPLYを再送
+                      未受領の返信を再送
                     </button>
                   </form>
 
@@ -318,7 +318,7 @@
 
         <thead>
           <tr>
-            <th>Offer ID</th>
+            <th>返信ID</th>
             <th>応答ノード</th>
             <th>品目</th>
             <th>提供可能数</th>
@@ -334,7 +334,7 @@
 
             <tr>
 
-              <td data-label="Offer ID">
+              <td data-label="返信ID">
                 <%= i.offer_id %>
               </td>
 
@@ -398,7 +398,7 @@
                   <% if (isReceiptQueued) { %>
 
                     <strong>
-                      受領済み・C送信登録済み
+                      受領済み・確認通知登録済み
                     </strong>
 
                     <form
@@ -412,7 +412,7 @@
                       >
 
                       <button type="submit">
-                        受領確認Cを再送
+                        受領確認を再送
                       </button>
                     </form>
 
@@ -467,7 +467,7 @@
 
           <thead>
             <tr>
-              <th>ASK ID</th>
+              <th>発注通信ID</th>
               <th>品目</th>
               <th>受領数量</th>
               <th>発注元</th>
@@ -495,7 +495,7 @@
 
                 <tr>
 
-                  <td data-label="ASK ID">
+                  <td data-label="発注通信ID">
                     <%= r.ask_pkt_id %>
                   </td>
 

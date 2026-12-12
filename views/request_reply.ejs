@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>受注Reply</title>
+  <title>受注返信</title>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/business-theme.css">
   <link rel="stylesheet" href="/css/common-layout.css">
@@ -15,7 +15,7 @@
   <%- include('partials/sidebar', { activePage: 'requests' }) %>
 
   <header>
-    <h1>受注Reply</h1>
+    <h1>受注返信</h1>
   </header>
 
   <main>
@@ -32,7 +32,7 @@
         <h2>対象発注</h2>
 
         <p>
-          Order ID: <strong><%= order.order_id %></strong><br>
+          発注ID: <strong><%= order.order_id %></strong><br>
           発注ノード: <%= order.requester_node %><br>
           対象領域: <%= order.target_area %>
         </p>
@@ -147,7 +147,7 @@
 
               <div class="reply-fulfillment-top">
 
-                <span>受け済み / 必要数</span>
+                <span>受け入れ済み / 必要数</span>
 
                 <strong>
                   <%= item.accepted_qty %> /
@@ -283,7 +283,7 @@
 
       </section>
 
-      <button type="submit">提供可能数をReplyする</button>
+      <button type="submit">提供可能数を返信する</button>
 
     </form>
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Received Messages</title>
+  <title>受信メッセージ一覧</title>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/business-theme.css">
   <link rel="stylesheet" href="/css/common-layout.css">
@@ -13,7 +13,7 @@
 
   <%- include('partials/sidebar', { activePage: 'messages' }) %>
   <header>
-    <h1>Received Messages</h1>
+    <h1>受信メッセージ一覧</h1>
   </header>
 
   <main>
@@ -28,17 +28,17 @@
       <table>
         <tr>
           <th>ID</th>
-          <th>Packet ID</th>
-          <th>Source</th>
-          <th>Previous</th>
-          <th>Destination</th>
-          <th>BST Prefix</th>
-          <th>Payload</th>
+          <th>パケットID</th>
+          <th>送信元</th>
+          <th>直前の中継ノード</th>
+          <th>宛先</th>
+          <th>BSTプレフィックス</th>
+          <th>メッセージ内容</th>
           <th>RSSI</th>
           <th>SNR</th>
-          <th>Hop</th>
+          <th>ホップ数</th>
           <th>TTL</th>
-          <th>Received At</th>
+          <th>受信日時</th>
         </tr>
 
         <% rows.forEach(row => { %>

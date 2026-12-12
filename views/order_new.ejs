@@ -80,15 +80,15 @@
 
         <div class="grid">
           <label>
-            XY Zoom
+            XYズームレベル
             <select id="target_zoom" name="target_zoom">
-              <option value="13">Zoom 13 / very wide</option>
-              <option value="14">Zoom 14 / wide</option>
-              <option value="15">Zoom 15</option>
-              <option value="16" selected>Zoom 16</option>
-              <option value="17">Zoom 17</option>
-              <option value="18">Zoom 18 / narrow</option>
-              <option value="19">Zoom 19 / very narrow</option>
+              <option value="13">レベル13（非常に広い）</option>
+              <option value="14">レベル14（広い）</option>
+              <option value="15">レベル15</option>
+              <option value="16" selected>レベル16</option>
+              <option value="17">レベル17</option>
+              <option value="18">レベル18（狭い）</option>
+              <option value="19">レベル19（非常に狭い）</option>
             </select>
           </label>
 
@@ -98,7 +98,7 @@
               type="text"
               id="target_area_label"
               name="target_area_label"
-              placeholder="例: 会津大学周辺 / 周辺避難所 / Area-A">
+              placeholder="例: 会津大学周辺 / 周辺避難所 / A地区">
           </label>
         </div>
 
@@ -119,32 +119,32 @@
 
         <div class="grid">
           <div class="card">
-            <h3>Clicked Point</h3>
+            <h3>選択地点</h3>
             <table class="tile-info-table">
-              <tr><td>Latitude</td><td id="view_clicked_lat">-</td></tr>
-              <tr><td>Longitude</td><td id="view_clicked_lon">-</td></tr>
+              <tr><td>緯度</td><td id="view_clicked_lat">-</td></tr>
+              <tr><td>経度</td><td id="view_clicked_lon">-</td></tr>
             </table>
           </div>
 
           <div class="card">
-            <h3>BST-ID XY Tile</h3>
+            <h3>BST-ID XYタイル</h3>
             <table class="tile-info-table">
               <tr><td>ZX</td><td id="view_zx">-</td></tr>
               <tr><td>ZY</td><td id="view_zy">-</td></tr>
-              <tr><td>X tile</td><td id="view_xtile">-</td></tr>
-              <tr><td>Y tile</td><td id="view_ytile">-</td></tr>
+              <tr><td>Xタイル番号</td><td id="view_xtile">-</td></tr>
+              <tr><td>Yタイル番号</td><td id="view_ytile">-</td></tr>
               <tr><td>BST XY</td><td id="view_bst_xy">-</td></tr>
             </table>
           </div>
 
           <div class="card">
-            <h3>Tile Bounds</h3>
+            <h3>タイルの範囲</h3>
             <table class="tile-info-table">
-              <tr><td>North</td><td id="view_north">-</td></tr>
-              <tr><td>South</td><td id="view_south">-</td></tr>
-              <tr><td>West</td><td id="view_west">-</td></tr>
-              <tr><td>East</td><td id="view_east">-</td></tr>
-              <tr><td>Approx. size</td><td id="view_tile_size">-</td></tr>
+              <tr><td>北端</td><td id="view_north">-</td></tr>
+              <tr><td>南端</td><td id="view_south">-</td></tr>
+              <tr><td>西端</td><td id="view_west">-</td></tr>
+              <tr><td>東端</td><td id="view_east">-</td></tr>
+              <tr><td>おおよその大きさ</td><td id="view_tile_size">-</td></tr>
             </table>
           </div>
         </div>
@@ -591,13 +591,24 @@ updateSupplySummary();
       if (clickedMarker) {
         clickedMarker.setLatLng([lat, lon]);
       } else {
-        clickedMarker = L.marker([lat, lon]).addTo(map);
+        clickedMarker = L.marker([lat, lon], {
+          icon: L.divIcon({
+            className: "target-flag-icon",
+            html: `<svg width="36" height="44" viewBox="0 0 36 44">
+              <path d="M7 41 V4" stroke="#65462e" stroke-width="3" stroke-linecap="round"/>
+              <path d="M8 5 Q19 0 33 6 V24 Q19 18 8 23 Z"
+                fill="#f59a40" stroke="#b46b24" stroke-width="1.5"/>
+            </svg>`,
+            iconSize: [36, 44],
+            iconAnchor: [7, 41]
+          })
+        }).addTo(map);
       }
 
       clickedMarker.bindPopup(
-        `Clicked point<br>` +
-        `Lat: ${lat.toFixed(7)}<br>` +
-        `Lon: ${lon.toFixed(7)}`
+        `選択地点<br>` +
+        `緯度: ${lat.toFixed(7)}<br>` +
+        `経度: ${lon.toFixed(7)}`
       );
 
       const leafletBounds = [

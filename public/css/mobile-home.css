@@ -253,12 +253,12 @@ body.mobile-home-page {
 /* 受注 */
 
 .mobile-home-page .receive-card {
-  border-left: 4px solid #79AC89;
+  border-left: 4px solid #DFA77D;
 }
 
 .mobile-home-page .receive-card .mobile-feature-icon {
-  color: #397653;
-  background: #E8F3E8;
+  color: #B97850;
+  background: #FBE6D9;
 }
 
 /* GPS */

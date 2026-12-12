@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Send LoRa Packet</title>
+  <title>LoRaメッセージ送信</title>
 
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/business-theme.css">
@@ -27,7 +27,7 @@
 
   <%- include('partials/sidebar', { activePage: 'messages' }) %>
   <header>
-    <h1>Send LoRa Packet</h1>
+    <h1>LoRaメッセージ送信</h1>
   </header>
 
   <main>
@@ -40,23 +40,23 @@
 
     <form class="card" method="post" action="/send">
       <label>
-        Destination Node
+        宛先ノード
         <input
           type="text"
           name="destination_node"
-          placeholder="optional">
+          placeholder="任意入力">
       </label>
 
       <label>
-        Target BST Prefix
+        対象BSTプレフィックス
         <input
           type="text"
           name="target_bst_prefix"
-          placeholder="optional">
+          placeholder="任意入力">
       </label>
 
       <label>
-        Priority
+        優先度
         <input
           type="number"
           name="priority"
@@ -64,14 +64,14 @@
       </label>
 
       <label>
-        Payload Text
+        メッセージ内容
         <textarea
           name="payload_text"
           rows="6"></textarea>
       </label>
 
       <p>
-        <button type="submit">Enqueue to LoRa TX</button>
+        <button type="submit">LoRa送信キューに追加</button>
       </p>
     </form>
   </main>
